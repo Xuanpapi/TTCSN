@@ -1,0 +1,53 @@
+import { Navigate, Route, Routes } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { safeRedirectPath } from './paths';
+import { MANAGEMENT_ROLES, ROLES, STAFF_ROLES } from '../constants/roles';
+import RoleRoute from './RoleRoute';
+import SiteLayout from '../layouts/SiteLayout';
+import AdminLayout from '../layouts/AdminLayout';
+import HomePage from '../features/hotel/pages/HomePage';
+import BookingPage from '../features/hotel/pages/BookingPage';
+import BookingLookupPage from '../features/hotel/pages/BookingLookupPage';
+import CustomerBookingsPage from '../features/hotel/pages/CustomerBookingsPage';
+import AdminDashboardPage from '../features/hotel/pages/AdminDashboardPage';
+import RoomsPage from '../features/hotel/pages/RoomsPage';
+import FrontDeskPage from '../features/hotel/pages/FrontDeskPage';
+import HousekeepingPage from '../features/hotel/pages/HousekeepingPage';
+import ManagementPage from '../features/hotel/pages/ManagementPage';
+import RoomTypeDetailPage from '../features/hotel/pages/RoomTypeDetailPage';
+import LoginPage from '../features/auth/pages/LoginPage';
+import RegisterPage from '../features/auth/pages/RegisterPage';
+import ChangePasswordPage from '../features/auth/pages/ChangePasswordPage';
+import NotFoundPage from '../features/auth/pages/NotFoundPage';
+import ForbiddenPage from '../features/auth/pages/ForbiddenPage';
+
+function Root() { const { isAuthenticated, user } = useAuth(); return isAuthenticated && STAFF_ROLES.includes(user.role) ? <Navigate to="/admin/dashboard" replace /> : <HomePage />; }
+function GuestRoute({ children }) {
+  const { isAuthenticated, user } = useAuth();
+  if (isAuthenticated) return <Navigate to={safeRedirectPath(user.role)} replace />;
+  return children;
+}
+export default function AppRoutes() {
+  return <Routes>
+    <Route element={<RoleRoute><SiteLayout /></RoleRoute>}>
+      <Route path="/" element={<Root />} />
+      <Route path="/booking" element={<BookingPage />} />
+      <Route path="/booking-lookup" element={<BookingLookupPage />} />
+      <Route path="/room-types/:id" element={<RoomTypeDetailPage />} />
+    </Route>
+    <Route path="/login" element={<GuestRoute><LoginPage /></GuestRoute>} />
+    <Route path="/register" element={<GuestRoute><RegisterPage /></GuestRoute>} />
+    <Route element={<RoleRoute allowed={[ROLES.CUSTOMER]}><SiteLayout /></RoleRoute>}><Route path="/my-bookings" element={<CustomerBookingsPage />} /></Route>
+    <Route element={<RoleRoute allowed={[ROLES.CUSTOMER]}><SiteLayout /></RoleRoute>}><Route path="/change-password" element={<ChangePasswordPage />} /></Route>
+    <Route element={<RoleRoute allowed={STAFF_ROLES}><AdminLayout /></RoleRoute>}>
+      <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
+      <Route path="/admin/rooms" element={<RoomsPage />} />
+      <Route path="/admin/front-desk" element={<FrontDeskPage />} />
+      <Route path="/admin/housekeeping" element={<HousekeepingPage />} />
+      <Route path="/admin/management" element={<RoleRoute allowed={MANAGEMENT_ROLES}><ManagementPage /></RoleRoute>} />
+      <Route path="/admin/change-password" element={<ChangePasswordPage />} />
+    </Route>
+    <Route path="/403" element={<RoleRoute><ForbiddenPage /></RoleRoute>} />
+    <Route path="*" element={<RoleRoute><NotFoundPage /></RoleRoute>} />
+  </Routes>;
+}
