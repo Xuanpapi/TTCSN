@@ -1,16 +1,19 @@
 const express = require('express');
 const cors = require('cors');
 const config = require('./core/config');
+const { UPLOAD_ROOT } = require('./core/middlewares/upload');
 const requestLogger = require('./core/middlewares/request-logger');
 const errorHandler = require('./core/middlewares/error-handler');
 const ApiError = require('./core/errors/api-error');
 const ApiResponse = require('./core/utils/response');
 
 const app = express();
+app.set('trust proxy', 1);
 app.use(cors({ origin: config.cors.origin.includes('*') ? true : config.cors.origin, credentials: true }));
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 app.use(requestLogger);
+app.use('/uploads', express.static(UPLOAD_ROOT, { index: false, dotfiles: 'deny', maxAge: '7d' }));
 app.get('/api/health', (req, res) => ApiResponse.success(res, { status: 'healthy', service: 'Hotel Booking API', timestamp: new Date().toISOString() }, 'Hotel Booking đang hoạt động'));
 app.use('/api/auth', require('./modules/auth/auth.routes'));
 app.use('/api/hotel', require('./modules/hotel/hotel.routes'));

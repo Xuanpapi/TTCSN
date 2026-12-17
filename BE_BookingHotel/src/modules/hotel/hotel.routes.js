@@ -16,12 +16,14 @@ const { checkInSchema, serviceSchema, checkoutSchema, settlementSchema, taskStat
 const management = require('./management.service');
 const { roomTypeSchema, roomTypeUpdateSchema, roomSchema, roomUpdateSchema, rateSchema, rateRangeSchema, serviceCreateSchema, couponSchema } = require('./management.validation');
 const { userUpdateSchema } = require('./user-management.validation');
+const { uploadRoomImage } = require('../../core/middlewares/upload');
 const createRateLimiter = require('../../core/middlewares/rate-limiter');
 
 const router = express.Router();
 const staff = authorize('admin', 'manager', 'receptionist', 'housekeeping');
 const frontDesk = authorize('admin', 'manager', 'receptionist');
 const managers = authorize('admin', 'manager');
+const roomOperations = authorize('admin', 'manager', 'housekeeping');
 const bookingLookupLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000,
   max: 10,
@@ -71,9 +73,9 @@ router.get('/payments/:id', authenticate, asyncHandler(async (req, res) => ApiRe
 router.patch('/bookings/:id/status', authenticate, authorize('admin', 'manager', 'receptionist'), validate(statusSchema), asyncHandler(async (req, res) => ApiResponse.success(res, await hotel.updateBookingStatus(req.params.id, req.body.status, req.user), 'Booking status updated')));
 router.post('/reviews', authenticate, validate(reviewSchema), asyncHandler(async (req, res) => ApiResponse.created(res, await hotel.createReview(req.body, req.user), 'Review created')));
 router.get('/rooms', authenticate, staff, asyncHandler(async (req, res) => ApiResponse.success(res, await hotel.getRooms())));
-router.patch('/rooms/:id/status', authenticate, staff, validate(roomStatusSchema), asyncHandler(async (req, res) => ApiResponse.success(res, await hotel.updateRoomStatus(req.params.id, req.body.status), 'Room status updated')));
-router.get('/dashboard', authenticate, staff, asyncHandler(async (req, res) => ApiResponse.success(res, await hotel.getDashboard())));
-router.get('/analytics', authenticate, staff, asyncHandler(async (req, res) => ApiResponse.success(res, await management.analytics())));
+router.patch('/rooms/:id/status', authenticate, roomOperations, validate(roomStatusSchema), asyncHandler(async (req, res) => ApiResponse.success(res, await hotel.updateRoomStatus(req.params.id, req.body.status), 'Room status updated')));
+router.get('/dashboard', authenticate, frontDesk, asyncHandler(async (req, res) => ApiResponse.success(res, await hotel.getDashboard())));
+router.get('/analytics', authenticate, frontDesk, asyncHandler(async (req, res) => ApiResponse.success(res, await management.analytics())));
 router.get('/audit-logs', authenticate, managers, asyncHandler(async (req, res) => ApiResponse.success(res, await management.auditLogs(req.query.limit))));
 router.get('/management/users', authenticate, authorize('admin'), asyncHandler(async (req, res) => ApiResponse.success(res, await management.users())));
 router.patch('/management/users/:id', authenticate, authorize('admin'), validate(userUpdateSchema), asyncHandler(async (req, res) => ApiResponse.success(res, await management.updateUser(req.params.id, req.body, req.user))));
@@ -81,6 +83,10 @@ router.get('/management/room-types', authenticate, managers, asyncHandler(async 
 router.post('/management/room-types', authenticate, managers, validate(roomTypeSchema), asyncHandler(async (req, res) => ApiResponse.created(res, await management.createRoomType(req.body, req.user))));
 router.patch('/management/room-types/:id', authenticate, managers, validate(roomTypeUpdateSchema), asyncHandler(async (req, res) => ApiResponse.success(res, await management.updateRoomType(req.params.id, req.body, req.user))));
 router.delete('/management/room-types/:id', authenticate, managers, asyncHandler(async (req, res) => ApiResponse.success(res, await management.deleteRoomType(req.params.id, req.user), 'Đã ẩn loại phòng')));
+router.post('/management/uploads/room-image', authenticate, managers, uploadRoomImage, asyncHandler(async (req, res) => {
+  if (!req.file) throw new ApiError(400, 'FILE_REQUIRED', 'Vui lòng chọn ảnh để tải lên');
+  return ApiResponse.created(res, { url: `/uploads/rooms/${req.file.filename}` }, 'Tải ảnh lên thành công');
+}));
 router.get('/management/rooms', authenticate, managers, asyncHandler(async (req, res) => ApiResponse.success(res, await management.rooms())));
 router.post('/management/rooms', authenticate, managers, validate(roomSchema), asyncHandler(async (req, res) => ApiResponse.created(res, await management.createRoom(req.body, req.user))));
 router.patch('/management/rooms/:id', authenticate, managers, validate(roomUpdateSchema), asyncHandler(async (req, res) => ApiResponse.success(res, await management.updateRoom(req.params.id, req.body, req.user))));
@@ -92,7 +98,7 @@ router.get('/management/services', authenticate, managers, asyncHandler(async (r
 router.post('/management/services', authenticate, managers, validate(serviceCreateSchema), asyncHandler(async (req, res) => ApiResponse.created(res, await management.createService(req.body, req.user))));
 router.get('/management/coupons', authenticate, managers, asyncHandler(async (req, res) => ApiResponse.success(res, await management.coupons())));
 router.post('/management/coupons', authenticate, managers, validate(couponSchema), asyncHandler(async (req, res) => ApiResponse.created(res, await management.createCoupon(req.body, req.user))));
-router.get('/housekeeping/tasks', authenticate, authorize('admin', 'manager', 'receptionist', 'housekeeping'), asyncHandler(async (req, res) => ApiResponse.success(res, await operations.getHousekeepingTasks(req.query.status))));
-router.patch('/housekeeping/tasks/:id', authenticate, authorize('admin', 'manager', 'receptionist', 'housekeeping'), validate(taskStatusSchema), asyncHandler(async (req, res) => ApiResponse.success(res, await operations.updateHousekeepingTask(req.params.id, req.body.status, req.user), 'Housekeeping task updated')));
+router.get('/housekeeping/tasks', authenticate, roomOperations, asyncHandler(async (req, res) => ApiResponse.success(res, await operations.getHousekeepingTasks(req.query.status))));
+router.patch('/housekeeping/tasks/:id', authenticate, roomOperations, validate(taskStatusSchema), asyncHandler(async (req, res) => ApiResponse.success(res, await operations.updateHousekeepingTask(req.params.id, req.body.status, req.user), 'Housekeeping task updated')));
 
 module.exports = router;

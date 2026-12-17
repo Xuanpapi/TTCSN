@@ -797,6 +797,16 @@ a:focus-visible,
   object-fit: cover;
 }
 
+.room-image-preview-item {
+  position: relative;
+}
+
+.room-image-remove {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+}
+
 .detail-facts {
   margin: 20px 0;
   padding: 18px 0;
@@ -950,7 +960,7 @@ a:focus-visible,
 
 .demo-accounts {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
 

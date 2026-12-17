@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { authApi } from '../../../lib/authApi';
 import { useAuth } from '../../../context/AuthContext';
 import { getErrorMessage } from '../../../lib/axiosClient';
+import { homePathOf } from '../../../routes/paths';
 
 export default function ChangePasswordPage() {
   const navigate = useNavigate();
@@ -18,7 +19,7 @@ export default function ChangePasswordPage() {
     try {
       const result = await authApi.changePassword({ oldPassword, newPassword });
       updateUser({ mustChangePassword: false });
-      navigate(user.role === 'customer' ? '/my-bookings' : '/admin/dashboard');
+      navigate(user.role === 'customer' ? '/my-bookings' : homePathOf(user.role));
       return result;
     } catch (err) {
       setError(getErrorMessage(err, 'Không thể đổi mật khẩu'));

@@ -43,6 +43,12 @@ export const hotelApi = {
   createRoomType: async (payload) => dataOf(await axiosClient.post('/hotel/management/room-types', payload)),
   updateRoomType: async (id, payload) => dataOf(await axiosClient.patch('/hotel/management/room-types/' + id, payload)),
   deleteRoomType: async (id) => dataOf(await axiosClient.delete('/hotel/management/room-types/' + id)),
+  uploadRoomImage: async (file) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    const response = await axiosClient.post('/hotel/management/uploads/room-image', formData, { headers: { 'Content-Type': 'multipart/form-data' }, timeout: 30000 });
+    return dataOf(response);
+  },
   getManagementRooms: async () => dataOf(await axiosClient.get('/hotel/management/rooms')),
   createRoom: async (payload) => dataOf(await axiosClient.post('/hotel/management/rooms', payload)),
   updateRoom: async (id, payload) => dataOf(await axiosClient.patch('/hotel/management/rooms/' + id, payload)),

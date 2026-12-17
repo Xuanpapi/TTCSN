@@ -1,7 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { Spin } from 'antd';
 import { useAuth } from '../context/AuthContext';
-import { safeRedirectPath } from './paths';
+import { homePathOf, safeRedirectPath } from './paths';
 import { MANAGEMENT_ROLES, ROLES, STAFF_ROLES } from '../constants/roles';
 import RoleRoute from './RoleRoute';
 import SiteLayout from '../layouts/SiteLayout';
@@ -22,7 +22,7 @@ import ChangePasswordPage from '../features/auth/pages/ChangePasswordPage';
 import NotFoundPage from '../features/auth/pages/NotFoundPage';
 import ForbiddenPage from '../features/auth/pages/ForbiddenPage';
 
-function Root() { const { isAuthenticated, user } = useAuth(); return isAuthenticated && STAFF_ROLES.includes(user.role) ? <Navigate to="/admin/dashboard" replace /> : <HomePage />; }
+function Root() { const { isAuthenticated, user } = useAuth(); return isAuthenticated && STAFF_ROLES.includes(user.role) ? <Navigate to={homePathOf(user.role)} replace /> : <HomePage />; }
 function GuestRoute({ children }) {
   const { isAuthenticated, user } = useAuth();
   if (isAuthenticated) return <Navigate to={safeRedirectPath(user.role)} replace />;
@@ -44,10 +44,10 @@ export default function AppRoutes() {
     <Route element={<RoleRoute allowed={[ROLES.CUSTOMER]}><SiteLayout /></RoleRoute>}><Route path="/my-bookings" element={<CustomerBookingsPage />} /></Route>
     <Route element={<RoleRoute allowed={[ROLES.CUSTOMER]}><SiteLayout /></RoleRoute>}><Route path="/change-password" element={<ChangePasswordPage />} /></Route>
     <Route element={<RoleRoute allowed={STAFF_ROLES}><AdminLayout /></RoleRoute>}>
-      <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
+      <Route path="/admin/dashboard" element={<RoleRoute allowed={[ROLES.ADMIN, ROLES.MANAGER, ROLES.RECEPTIONIST]}><AdminDashboardPage /></RoleRoute>} />
       <Route path="/admin/rooms" element={<RoomsPage />} />
-      <Route path="/admin/front-desk" element={<FrontDeskPage />} />
-      <Route path="/admin/housekeeping" element={<HousekeepingPage />} />
+      <Route path="/admin/front-desk" element={<RoleRoute allowed={[ROLES.ADMIN, ROLES.MANAGER, ROLES.RECEPTIONIST]}><FrontDeskPage /></RoleRoute>} />
+      <Route path="/admin/housekeeping" element={<RoleRoute allowed={[ROLES.ADMIN, ROLES.MANAGER, ROLES.HOUSEKEEPING]}><HousekeepingPage /></RoleRoute>} />
       <Route path="/admin/management" element={<RoleRoute allowed={MANAGEMENT_ROLES}><ManagementPage /></RoleRoute>} />
       <Route path="/admin/change-password" element={<ChangePasswordPage />} />
     </Route>

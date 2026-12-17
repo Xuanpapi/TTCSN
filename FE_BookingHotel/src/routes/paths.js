@@ -1,5 +1,9 @@
 import { ROLES } from '../constants/roles';
-export const homePathOf = (role) => role === ROLES.CUSTOMER ? '/' : '/admin/dashboard';
+export const homePathOf = (role) => {
+  if (role === ROLES.CUSTOMER) return '/';
+  if (role === ROLES.HOUSEKEEPING) return '/admin/rooms';
+  return '/admin/dashboard';
+};
 export const changePasswordPathOf = () => '/change-password';
 export const safeRedirectPath = (role, from) => {
   if (typeof from !== 'string' || !from.startsWith('/')) return homePathOf(role);

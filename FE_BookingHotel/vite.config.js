@@ -9,4 +9,9 @@ export default defineConfig({
   optimizeDeps: {
     include: ['antd', '@ant-design/icons'],
   },
+  server: {
+    proxy: {
+      '/uploads': 'http://localhost:5000',
+    },
+  },
 })

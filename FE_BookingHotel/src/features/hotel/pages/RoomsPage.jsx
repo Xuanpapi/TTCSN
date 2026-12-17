@@ -1,12 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Button, Card, Empty, Select, Tag, Typography, message } from 'antd';
 import { hotelApi } from '../api/hotel.api';
+import { useAuth } from '../../../context/AuthContext';
 
 const ROOM_STATUS = { available: ['Trống', 'green'], ready: ['Sẵn sàng', 'cyan'], reserved: ['Đã đặt', 'gold'], occupied: ['Đang có khách', 'red'], dirty: ['Chờ dọn', 'orange'], cleaning: ['Đang dọn', 'purple'], maintenance: ['Bảo trì', 'default'] };
 const ROOM_STATUS_BG = { available: '#edf5f0', ready: '#eaf5f3', reserved: '#fbf3e4', occupied: '#f7eae8', dirty: '#f6f0e5', cleaning: '#f0edf5', maintenance: '#eff1ef' };
 const EDITABLE_STATUS = ['available', 'ready', 'dirty', 'cleaning', 'maintenance'];
+const ROOM_STATUS_EDITOR_ROLES = ['admin', 'manager', 'housekeeping'];
 
 export default function RoomsPage() {
+  const { user } = useAuth();
+  const canEditStatus = ROOM_STATUS_EDITOR_ROLES.includes(user?.role);
   const [rooms, setRooms] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -87,7 +91,7 @@ export default function RoomsPage() {
             <Tag color={ROOM_STATUS[room.status]?.[1]}>{ROOM_STATUS[room.status]?.[0] || 'Không xác định'}</Tag>
           </div>
           <Typography.Text type="secondary" style={{ fontSize: 12 }}>{room.roomTypeName}</Typography.Text>
-          <Select size="small" value={EDITABLE_STATUS.includes(room.status) ? room.status : undefined} placeholder="Cập nhật trạng thái" style={{ width: '100%', marginTop: 8 }} onChange={(value) => change(room.id, value)} options={EDITABLE_STATUS.map((value) => ({ value, label: ROOM_STATUS[value][0] }))} />
+          {canEditStatus && <Select size="small" value={EDITABLE_STATUS.includes(room.status) ? room.status : undefined} placeholder="Cập nhật trạng thái" style={{ width: '100%', marginTop: 8 }} onChange={(value) => change(room.id, value)} options={EDITABLE_STATUS.map((value) => ({ value, label: ROOM_STATUS[value][0] }))} />}
           {['occupied', 'reserved'].includes(room.status) && <Typography.Text type="secondary" style={{ display: 'block', marginTop: 6, fontSize: 11 }}>Tự động theo đơn đặt phòng</Typography.Text>}
         </Card>)}
       </div>

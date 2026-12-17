@@ -35,6 +35,7 @@ const rooms = types.flatMap((type) => Array.from({ length: type.totalRooms }, (_
 const accounts = [
   { id: '1', email: 'admin@hotel.local', password: 'Admin@123', fullName: 'Quản trị Hotel', role: 'admin' },
   { id: '2', email: 'reception@hotel.local', password: 'Staff@123', fullName: 'Lễ tân Hotel', role: 'receptionist' },
+  { id: '4', email: 'housekeeping@hotel.local', password: 'Staff@123', fullName: 'Quản lý Buồng phòng', role: 'housekeeping' },
   { id: '3', email: 'customer@hotel.local', password: 'Customer@123', fullName: 'Khách hàng Demo', role: 'customer' },
 ];
 const currentUser = () => {

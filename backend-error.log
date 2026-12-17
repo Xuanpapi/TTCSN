@@ -1,0 +1,437 @@
+backend-1  | ◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+backend-1  | node:fs:1414
+backend-1  |   const result = binding.mkdir(
+backend-1  |                          ^
+backend-1  | 
+backend-1  | Error: EACCES: permission denied, mkdir '/app/uploads/rooms'
+backend-1  |     at Object.mkdirSync (node:fs:1414:26)
+backend-1  |     at Object.<anonymous> (/app/src/core/middlewares/upload.js:11:4)
+backend-1  |     at Module._compile (node:internal/modules/cjs/loader:1941:14)
+backend-1  |     at Object..js (node:internal/modules/cjs/loader:2072:10)
+backend-1  |     at Module.load (node:internal/modules/cjs/loader:1663:32)
+backend-1  |     at Module._load (node:internal/modules/cjs/loader:1453:12)
+backend-1  |     at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+backend-1  |     at Module.require (node:internal/modules/cjs/loader:1686:12)
+backend-1  |     at require (node:internal/modules/helpers:157:16)
+backend-1  |     at Object.<anonymous> (/app/src/app.js:4:25) {
+backend-1  |   errno: -13,
+backend-1  |   code: 'EACCES',
+backend-1  |   syscall: 'mkdir',
+backend-1  |   path: '/app/uploads/rooms'
+backend-1  | }
+backend-1  | 
+backend-1  | Node.js v24.24.0
+backend-1  | ◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+backend-1  | node:fs:1414
+backend-1  |   const result = binding.mkdir(
+backend-1  |                          ^
+backend-1  | 
+backend-1  | Error: EACCES: permission denied, mkdir '/app/uploads/rooms'
+backend-1  |     at Object.mkdirSync (node:fs:1414:26)
+backend-1  |     at Object.<anonymous> (/app/src/core/middlewares/upload.js:11:4)
+backend-1  |     at Module._compile (node:internal/modules/cjs/loader:1941:14)
+backend-1  |     at Object..js (node:internal/modules/cjs/loader:2072:10)
+backend-1  |     at Module.load (node:internal/modules/cjs/loader:1663:32)
+backend-1  |     at Module._load (node:internal/modules/cjs/loader:1453:12)
+backend-1  |     at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+backend-1  |     at Module.require (node:internal/modules/cjs/loader:1686:12)
+backend-1  |     at require (node:internal/modules/helpers:157:16)
+backend-1  |     at Object.<anonymous> (/app/src/app.js:4:25) {
+backend-1  |   errno: -13,
+backend-1  |   code: 'EACCES',
+backend-1  |   syscall: 'mkdir',
+backend-1  |   path: '/app/uploads/rooms'
+backend-1  | }
+backend-1  | 
+backend-1  | Node.js v24.24.0
+backend-1  | ◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+backend-1  | node:fs:1414
+backend-1  |   const result = binding.mkdir(
+backend-1  |                          ^
+backend-1  | 
+backend-1  | Error: EACCES: permission denied, mkdir '/app/uploads/rooms'
+backend-1  |     at Object.mkdirSync (node:fs:1414:26)
+backend-1  |     at Object.<anonymous> (/app/src/core/middlewares/upload.js:11:4)
+backend-1  |     at Module._compile (node:internal/modules/cjs/loader:1941:14)
+backend-1  |     at Object..js (node:internal/modules/cjs/loader:2072:10)
+backend-1  |     at Module.load (node:internal/modules/cjs/loader:1663:32)
+backend-1  |     at Module._load (node:internal/modules/cjs/loader:1453:12)
+backend-1  |     at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+backend-1  |     at Module.require (node:internal/modules/cjs/loader:1686:12)
+backend-1  |     at require (node:internal/modules/helpers:157:16)
+backend-1  |     at Object.<anonymous> (/app/src/app.js:4:25) {
+backend-1  |   errno: -13,
+backend-1  |   code: 'EACCES',
+backend-1  |   syscall: 'mkdir',
+backend-1  |   path: '/app/uploads/rooms'
+backend-1  | }
+backend-1  | 
+backend-1  | Node.js v24.24.0
+backend-1  | ◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+backend-1  | node:fs:1414
+backend-1  |   const result = binding.mkdir(
+backend-1  |                          ^
+backend-1  | 
+backend-1  | Error: EACCES: permission denied, mkdir '/app/uploads/rooms'
+backend-1  |     at Object.mkdirSync (node:fs:1414:26)
+backend-1  |     at Object.<anonymous> (/app/src/core/middlewares/upload.js:11:4)
+backend-1  |     at Module._compile (node:internal/modules/cjs/loader:1941:14)
+backend-1  |     at Object..js (node:internal/modules/cjs/loader:2072:10)
+backend-1  |     at Module.load (node:internal/modules/cjs/loader:1663:32)
+backend-1  |     at Module._load (node:internal/modules/cjs/loader:1453:12)
+backend-1  |     at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+backend-1  |     at Module.require (node:internal/modules/cjs/loader:1686:12)
+backend-1  |     at require (node:internal/modules/helpers:157:16)
+backend-1  |     at Object.<anonymous> (/app/src/app.js:4:25) {
+backend-1  |   errno: -13,
+backend-1  |   code: 'EACCES',
+backend-1  |   syscall: 'mkdir',
+backend-1  |   path: '/app/uploads/rooms'
+backend-1  | }
+backend-1  | 
+backend-1  | Node.js v24.24.0
+backend-1  | ◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+backend-1  | node:fs:1414
+backend-1  |   const result = binding.mkdir(
+backend-1  |                          ^
+backend-1  | 
+backend-1  | Error: EACCES: permission denied, mkdir '/app/uploads/rooms'
+backend-1  |     at Object.mkdirSync (node:fs:1414:26)
+backend-1  |     at Object.<anonymous> (/app/src/core/middlewares/upload.js:11:4)
+backend-1  |     at Module._compile (node:internal/modules/cjs/loader:1941:14)
+backend-1  |     at Object..js (node:internal/modules/cjs/loader:2072:10)
+backend-1  |     at Module.load (node:internal/modules/cjs/loader:1663:32)
+backend-1  |     at Module._load (node:internal/modules/cjs/loader:1453:12)
+backend-1  |     at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+backend-1  |     at Module.require (node:internal/modules/cjs/loader:1686:12)
+backend-1  |     at require (node:internal/modules/helpers:157:16)
+backend-1  |     at Object.<anonymous> (/app/src/app.js:4:25) {
+backend-1  |   errno: -13,
+backend-1  |   code: 'EACCES',
+backend-1  |   syscall: 'mkdir',
+backend-1  |   path: '/app/uploads/rooms'
+backend-1  | }
+backend-1  | 
+backend-1  | Node.js v24.24.0
+backend-1  | ◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+backend-1  | node:fs:1414
+backend-1  |   const result = binding.mkdir(
+backend-1  |                          ^
+backend-1  | 
+backend-1  | Error: EACCES: permission denied, mkdir '/app/uploads/rooms'
+backend-1  |     at Object.mkdirSync (node:fs:1414:26)
+backend-1  |     at Object.<anonymous> (/app/src/core/middlewares/upload.js:11:4)
+backend-1  |     at Module._compile (node:internal/modules/cjs/loader:1941:14)
+backend-1  |     at Object..js (node:internal/modules/cjs/loader:2072:10)
+backend-1  |     at Module.load (node:internal/modules/cjs/loader:1663:32)
+backend-1  |     at Module._load (node:internal/modules/cjs/loader:1453:12)
+backend-1  |     at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+backend-1  |     at Module.require (node:internal/modules/cjs/loader:1686:12)
+backend-1  |     at require (node:internal/modules/helpers:157:16)
+backend-1  |     at Object.<anonymous> (/app/src/app.js:4:25) {
+backend-1  |   errno: -13,
+backend-1  |   code: 'EACCES',
+backend-1  |   syscall: 'mkdir',
+backend-1  |   path: '/app/uploads/rooms'
+backend-1  | }
+backend-1  | 
+backend-1  | Node.js v24.24.0
+backend-1  | ◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+backend-1  | node:fs:1414
+backend-1  |   const result = binding.mkdir(
+backend-1  |                          ^
+backend-1  | 
+backend-1  | Error: EACCES: permission denied, mkdir '/app/uploads/rooms'
+backend-1  |     at Object.mkdirSync (node:fs:1414:26)
+backend-1  |     at Object.<anonymous> (/app/src/core/middlewares/upload.js:11:4)
+backend-1  |     at Module._compile (node:internal/modules/cjs/loader:1941:14)
+backend-1  |     at Object..js (node:internal/modules/cjs/loader:2072:10)
+backend-1  |     at Module.load (node:internal/modules/cjs/loader:1663:32)
+backend-1  |     at Module._load (node:internal/modules/cjs/loader:1453:12)
+backend-1  |     at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+backend-1  |     at Module.require (node:internal/modules/cjs/loader:1686:12)
+backend-1  |     at require (node:internal/modules/helpers:157:16)
+backend-1  |     at Object.<anonymous> (/app/src/app.js:4:25) {
+backend-1  |   errno: -13,
+backend-1  |   code: 'EACCES',
+backend-1  |   syscall: 'mkdir',
+backend-1  |   path: '/app/uploads/rooms'
+backend-1  | }
+backend-1  | 
+backend-1  | Node.js v24.24.0
+backend-1  | ◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+backend-1  | node:fs:1414
+backend-1  |   const result = binding.mkdir(
+backend-1  |                          ^
+backend-1  | 
+backend-1  | Error: EACCES: permission denied, mkdir '/app/uploads/rooms'
+backend-1  |     at Object.mkdirSync (node:fs:1414:26)
+backend-1  |     at Object.<anonymous> (/app/src/core/middlewares/upload.js:11:4)
+backend-1  |     at Module._compile (node:internal/modules/cjs/loader:1941:14)
+backend-1  |     at Object..js (node:internal/modules/cjs/loader:2072:10)
+backend-1  |     at Module.load (node:internal/modules/cjs/loader:1663:32)
+backend-1  |     at Module._load (node:internal/modules/cjs/loader:1453:12)
+backend-1  |     at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+backend-1  |     at Module.require (node:internal/modules/cjs/loader:1686:12)
+backend-1  |     at require (node:internal/modules/helpers:157:16)
+backend-1  |     at Object.<anonymous> (/app/src/app.js:4:25) {
+backend-1  |   errno: -13,
+backend-1  |   code: 'EACCES',
+backend-1  |   syscall: 'mkdir',
+backend-1  |   path: '/app/uploads/rooms'
+backend-1  | }
+backend-1  | 
+backend-1  | Node.js v24.24.0
+backend-1  | ◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+backend-1  | node:fs:1414
+backend-1  |   const result = binding.mkdir(
+backend-1  |                          ^
+backend-1  | 
+backend-1  | Error: EACCES: permission denied, mkdir '/app/uploads/rooms'
+backend-1  |     at Object.mkdirSync (node:fs:1414:26)
+backend-1  |     at Object.<anonymous> (/app/src/core/middlewares/upload.js:11:4)
+backend-1  |     at Module._compile (node:internal/modules/cjs/loader:1941:14)
+backend-1  |     at Object..js (node:internal/modules/cjs/loader:2072:10)
+backend-1  |     at Module.load (node:internal/modules/cjs/loader:1663:32)
+backend-1  |     at Module._load (node:internal/modules/cjs/loader:1453:12)
+backend-1  |     at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+backend-1  |     at Module.require (node:internal/modules/cjs/loader:1686:12)
+backend-1  |     at require (node:internal/modules/helpers:157:16)
+backend-1  |     at Object.<anonymous> (/app/src/app.js:4:25) {
+backend-1  |   errno: -13,
+backend-1  |   code: 'EACCES',
+backend-1  |   syscall: 'mkdir',
+backend-1  |   path: '/app/uploads/rooms'
+backend-1  | }
+backend-1  | 
+backend-1  | Node.js v24.24.0
+backend-1  | ◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+backend-1  | node:fs:1414
+backend-1  |   const result = binding.mkdir(
+backend-1  |                          ^
+backend-1  | 
+backend-1  | Error: EACCES: permission denied, mkdir '/app/uploads/rooms'
+backend-1  |     at Object.mkdirSync (node:fs:1414:26)
+backend-1  |     at Object.<anonymous> (/app/src/core/middlewares/upload.js:11:4)
+backend-1  |     at Module._compile (node:internal/modules/cjs/loader:1941:14)
+backend-1  |     at Object..js (node:internal/modules/cjs/loader:2072:10)
+backend-1  |     at Module.load (node:internal/modules/cjs/loader:1663:32)
+backend-1  |     at Module._load (node:internal/modules/cjs/loader:1453:12)
+backend-1  |     at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+backend-1  |     at Module.require (node:internal/modules/cjs/loader:1686:12)
+backend-1  |     at require (node:internal/modules/helpers:157:16)
+backend-1  |     at Object.<anonymous> (/app/src/app.js:4:25) {
+backend-1  |   errno: -13,
+backend-1  |   code: 'EACCES',
+backend-1  |   syscall: 'mkdir',
+backend-1  |   path: '/app/uploads/rooms'
+backend-1  | }
+backend-1  | 
+backend-1  | Node.js v24.24.0
+backend-1  | ◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+backend-1  | node:fs:1414
+backend-1  |   const result = binding.mkdir(
+backend-1  |                          ^
+backend-1  | 
+backend-1  | Error: EACCES: permission denied, mkdir '/app/uploads/rooms'
+backend-1  |     at Object.mkdirSync (node:fs:1414:26)
+backend-1  |     at Object.<anonymous> (/app/src/core/middlewares/upload.js:11:4)
+backend-1  |     at Module._compile (node:internal/modules/cjs/loader:1941:14)
+backend-1  |     at Object..js (node:internal/modules/cjs/loader:2072:10)
+backend-1  |     at Module.load (node:internal/modules/cjs/loader:1663:32)
+backend-1  |     at Module._load (node:internal/modules/cjs/loader:1453:12)
+backend-1  |     at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+backend-1  |     at Module.require (node:internal/modules/cjs/loader:1686:12)
+backend-1  |     at require (node:internal/modules/helpers:157:16)
+backend-1  |     at Object.<anonymous> (/app/src/app.js:4:25) {
+backend-1  |   errno: -13,
+backend-1  |   code: 'EACCES',
+backend-1  |   syscall: 'mkdir',
+backend-1  |   path: '/app/uploads/rooms'
+backend-1  | }
+backend-1  | 
+backend-1  | Node.js v24.24.0
+backend-1  | ◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+backend-1  | node:fs:1414
+backend-1  |   const result = binding.mkdir(
+backend-1  |                          ^
+backend-1  | 
+backend-1  | Error: EACCES: permission denied, mkdir '/app/uploads/rooms'
+backend-1  |     at Object.mkdirSync (node:fs:1414:26)
+backend-1  |     at Object.<anonymous> (/app/src/core/middlewares/upload.js:11:4)
+backend-1  |     at Module._compile (node:internal/modules/cjs/loader:1941:14)
+backend-1  |     at Object..js (node:internal/modules/cjs/loader:2072:10)
+backend-1  |     at Module.load (node:internal/modules/cjs/loader:1663:32)
+backend-1  |     at Module._load (node:internal/modules/cjs/loader:1453:12)
+backend-1  |     at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+backend-1  |     at Module.require (node:internal/modules/cjs/loader:1686:12)
+backend-1  |     at require (node:internal/modules/helpers:157:16)
+backend-1  |     at Object.<anonymous> (/app/src/app.js:4:25) {
+backend-1  |   errno: -13,
+backend-1  |   code: 'EACCES',
+backend-1  |   syscall: 'mkdir',
+backend-1  |   path: '/app/uploads/rooms'
+backend-1  | }
+backend-1  | 
+backend-1  | Node.js v24.24.0
+backend-1  | ◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+backend-1  | node:fs:1414
+backend-1  |   const result = binding.mkdir(
+backend-1  |                          ^
+backend-1  | 
+backend-1  | Error: EACCES: permission denied, mkdir '/app/uploads/rooms'
+backend-1  |     at Object.mkdirSync (node:fs:1414:26)
+backend-1  |     at Object.<anonymous> (/app/src/core/middlewares/upload.js:11:4)
+backend-1  |     at Module._compile (node:internal/modules/cjs/loader:1941:14)
+backend-1  |     at Object..js (node:internal/modules/cjs/loader:2072:10)
+backend-1  |     at Module.load (node:internal/modules/cjs/loader:1663:32)
+backend-1  |     at Module._load (node:internal/modules/cjs/loader:1453:12)
+backend-1  |     at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+backend-1  |     at Module.require (node:internal/modules/cjs/loader:1686:12)
+backend-1  |     at require (node:internal/modules/helpers:157:16)
+backend-1  |     at Object.<anonymous> (/app/src/app.js:4:25) {
+backend-1  |   errno: -13,
+backend-1  |   code: 'EACCES',
+backend-1  |   syscall: 'mkdir',
+backend-1  |   path: '/app/uploads/rooms'
+backend-1  | }
+backend-1  | 
+backend-1  | Node.js v24.24.0
+backend-1  | ◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+backend-1  | node:fs:1414
+backend-1  |   const result = binding.mkdir(
+backend-1  |                          ^
+backend-1  | 
+backend-1  | Error: EACCES: permission denied, mkdir '/app/uploads/rooms'
+backend-1  |     at Object.mkdirSync (node:fs:1414:26)
+backend-1  |     at Object.<anonymous> (/app/src/core/middlewares/upload.js:11:4)
+backend-1  |     at Module._compile (node:internal/modules/cjs/loader:1941:14)
+backend-1  |     at Object..js (node:internal/modules/cjs/loader:2072:10)
+backend-1  |     at Module.load (node:internal/modules/cjs/loader:1663:32)
+backend-1  |     at Module._load (node:internal/modules/cjs/loader:1453:12)
+backend-1  |     at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+backend-1  |     at Module.require (node:internal/modules/cjs/loader:1686:12)
+backend-1  |     at require (node:internal/modules/helpers:157:16)
+backend-1  |     at Object.<anonymous> (/app/src/app.js:4:25) {
+backend-1  |   errno: -13,
+backend-1  |   code: 'EACCES',
+backend-1  |   syscall: 'mkdir',
+backend-1  |   path: '/app/uploads/rooms'
+backend-1  | }
+backend-1  | 
+backend-1  | Node.js v24.24.0
+backend-1  | ◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+backend-1  | node:fs:1414
+backend-1  |   const result = binding.mkdir(
+backend-1  |                          ^
+backend-1  | 
+backend-1  | Error: EACCES: permission denied, mkdir '/app/uploads/rooms'
+backend-1  |     at Object.mkdirSync (node:fs:1414:26)
+backend-1  |     at Object.<anonymous> (/app/src/core/middlewares/upload.js:11:4)
+backend-1  |     at Module._compile (node:internal/modules/cjs/loader:1941:14)
+backend-1  |     at Object..js (node:internal/modules/cjs/loader:2072:10)
+backend-1  |     at Module.load (node:internal/modules/cjs/loader:1663:32)
+backend-1  |     at Module._load (node:internal/modules/cjs/loader:1453:12)
+backend-1  |     at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+backend-1  |     at Module.require (node:internal/modules/cjs/loader:1686:12)
+backend-1  |     at require (node:internal/modules/helpers:157:16)
+backend-1  |     at Object.<anonymous> (/app/src/app.js:4:25) {
+backend-1  |   errno: -13,
+backend-1  |   code: 'EACCES',
+backend-1  |   syscall: 'mkdir',
+backend-1  |   path: '/app/uploads/rooms'
+backend-1  | }
+backend-1  | 
+backend-1  | Node.js v24.24.0
+backend-1  | ◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+backend-1  | node:fs:1414
+backend-1  |   const result = binding.mkdir(
+backend-1  |                          ^
+backend-1  | 
+backend-1  | Error: EACCES: permission denied, mkdir '/app/uploads/rooms'
+backend-1  |     at Object.mkdirSync (node:fs:1414:26)
+backend-1  |     at Object.<anonymous> (/app/src/core/middlewares/upload.js:11:4)
+backend-1  |     at Module._compile (node:internal/modules/cjs/loader:1941:14)
+backend-1  |     at Object..js (node:internal/modules/cjs/loader:2072:10)
+backend-1  |     at Module.load (node:internal/modules/cjs/loader:1663:32)
+backend-1  |     at Module._load (node:internal/modules/cjs/loader:1453:12)
+backend-1  |     at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+backend-1  |     at Module.require (node:internal/modules/cjs/loader:1686:12)
+backend-1  |     at require (node:internal/modules/helpers:157:16)
+backend-1  |     at Object.<anonymous> (/app/src/app.js:4:25) {
+backend-1  |   errno: -13,
+backend-1  |   code: 'EACCES',
+backend-1  |   syscall: 'mkdir',
+backend-1  |   path: '/app/uploads/rooms'
+backend-1  | }
+backend-1  | 
+backend-1  | Node.js v24.24.0
+backend-1  | ◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+backend-1  | node:fs:1414
+backend-1  |   const result = binding.mkdir(
+backend-1  |                          ^
+backend-1  | 
+backend-1  | Error: EACCES: permission denied, mkdir '/app/uploads/rooms'
+backend-1  |     at Object.mkdirSync (node:fs:1414:26)
+backend-1  |     at Object.<anonymous> (/app/src/core/middlewares/upload.js:11:4)
+backend-1  |     at Module._compile (node:internal/modules/cjs/loader:1941:14)
+backend-1  |     at Object..js (node:internal/modules/cjs/loader:2072:10)
+backend-1  |     at Module.load (node:internal/modules/cjs/loader:1663:32)
+backend-1  |     at Module._load (node:internal/modules/cjs/loader:1453:12)
+backend-1  |     at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+backend-1  |     at Module.require (node:internal/modules/cjs/loader:1686:12)
+backend-1  |     at require (node:internal/modules/helpers:157:16)
+backend-1  |     at Object.<anonymous> (/app/src/app.js:4:25) {
+backend-1  |   errno: -13,
+backend-1  |   code: 'EACCES',
+backend-1  |   syscall: 'mkdir',
+backend-1  |   path: '/app/uploads/rooms'
+backend-1  | }
+backend-1  | 
+backend-1  | Node.js v24.24.0
+backend-1  | ◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+backend-1  | node:fs:1414
+backend-1  |   const result = binding.mkdir(
+backend-1  |                          ^
+backend-1  | 
+backend-1  | Error: EACCES: permission denied, mkdir '/app/uploads/rooms'
+backend-1  |     at Object.mkdirSync (node:fs:1414:26)
+backend-1  |     at Object.<anonymous> (/app/src/core/middlewares/upload.js:11:4)
+backend-1  |     at Module._compile (node:internal/modules/cjs/loader:1941:14)
+backend-1  |     at Object..js (node:internal/modules/cjs/loader:2072:10)
+backend-1  |     at Module.load (node:internal/modules/cjs/loader:1663:32)
+backend-1  |     at Module._load (node:internal/modules/cjs/loader:1453:12)
+backend-1  |     at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+backend-1  |     at Module.require (node:internal/modules/cjs/loader:1686:12)
+backend-1  |     at require (node:internal/modules/helpers:157:16)
+backend-1  |     at Object.<anonymous> (/app/src/app.js:4:25) {
+backend-1  |   errno: -13,
+backend-1  |   code: 'EACCES',
+backend-1  |   syscall: 'mkdir',
+backend-1  |   path: '/app/uploads/rooms'
+backend-1  | }
+backend-1  | 
+backend-1  | Node.js v24.24.0
+backend-1  | ◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+backend-1  | node:fs:1414
+backend-1  |   const result = binding.mkdir(
+backend-1  |                          ^
+backend-1  | 
+backend-1  | Error: EACCES: permission denied, mkdir '/app/uploads/rooms'
+backend-1  |     at Object.mkdirSync (node:fs:1414:26)
+backend-1  |     at Object.<anonymous> (/app/src/core/middlewares/upload.js:11:4)
+backend-1  |     at Module._compile (node:internal/modules/cjs/loader:1941:14)
+backend-1  |     at Object..js (node:internal/modules/cjs/loader:2072:10)
+backend-1  |     at Module.load (node:internal/modules/cjs/loader:1663:32)
+backend-1  |     at Module._load (node:internal/modules/cjs/loader:1453:12)
+backend-1  |     at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+backend-1  |     at Module.require (node:internal/modules/cjs/loader:1686:12)
+backend-1  |     at require (node:internal/modules/helpers:157:16)
+backend-1  |     at Object.<anonymous> (/app/src/app.js:4:25) {
+backend-1  |   errno: -13,
+backend-1  |   code: 'EACCES',
+backend-1  |   syscall: 'mkdir',
+backend-1  |   path: '/app/uploads/rooms'
+backend-1  | }
+backend-1  | 
+backend-1  | Node.js v24.24.0

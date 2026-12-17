@@ -15,12 +15,15 @@ export default function AdminLayout() {
   // Đặt sau toàn bộ hook: sau logout state user = null nhưng layout còn render một nhịp
   // trước khi RoleRoute chuyển hướng, đọc user.role sẽ làm trắng cả trang.
   if (!user) return null;
+  const isManager = user.role === 'admin' || user.role === 'manager';
+  const isReceptionist = user.role === 'receptionist';
+  const isHousekeeping = user.role === 'housekeeping';
   const menu = [
-    { key: '/admin/dashboard', icon: <DashboardOutlined />, label: 'Tổng quan' },
-    { key: '/admin/front-desk', icon: <LoginOutlined />, label: 'Quầy lễ tân' },
+    ...(!isHousekeeping ? [{ key: '/admin/dashboard', icon: <DashboardOutlined />, label: 'Tổng quan' }] : []),
+    ...(isManager || isReceptionist ? [{ key: '/admin/front-desk', icon: <LoginOutlined />, label: 'Quầy lễ tân' }] : []),
     { key: '/admin/rooms', icon: <HomeOutlined />, label: 'Sơ đồ phòng' },
-    { key: '/admin/housekeeping', icon: <ClearOutlined />, label: 'Dọn phòng' },
-    ...(user.role === 'admin' || user.role === 'manager' ? [{ key: '/admin/management', icon: <SettingOutlined />, label: 'Giá & khuyến mãi' }] : []),
+    ...(!isReceptionist ? [{ key: '/admin/housekeeping', icon: <ClearOutlined />, label: 'Dọn phòng' }] : []),
+    ...(isManager ? [{ key: '/admin/management', icon: <SettingOutlined />, label: 'Giá & khuyến mãi' }] : []),
   ];
   const openRoute = (path) => {
     navigate(path);

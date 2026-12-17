@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Alert, Button, Card, Col, Empty, Progress, Row, Statistic, Table, Typography } from 'antd';
 import { CalendarOutlined, DollarOutlined, HomeOutlined, ReloadOutlined, TeamOutlined } from '@ant-design/icons';
-import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { hotelApi } from '../api/hotel.api';
 import { formatCurrency } from '../../../utils/formatter';
 
@@ -64,13 +64,13 @@ export default function AdminDashboardPage() {
             <Card title="Doanh thu 30 ngày gần nhất" className="dashboard-card">
               {analytics.revenueByDay?.length ? (
                 <ResponsiveContainer width="100%" height={260}>
-                  <LineChart data={analytics.revenueByDay} margin={{ top: 10, right: 12, bottom: 4, left: 4 }}>
+                  <BarChart data={analytics.revenueByDay} margin={{ top: 10, right: 12, bottom: 4, left: 4 }}>
                     <CartesianGrid stroke="#e7ece7" strokeDasharray="3 5" vertical={false} />
-                    <XAxis dataKey="date" tickLine={false} axisLine={false} />
+                    <XAxis dataKey="date" tickLine={false} axisLine={false} tickFormatter={(value) => { const [, month, day] = String(value).split('-'); return day && month ? `${day}/${month}` : value; }} />
                     <YAxis tickLine={false} axisLine={false} width={66} tickFormatter={(value) => `${Math.round(value / 1000000)}tr`} />
-                    <Tooltip formatter={(value) => formatCurrency(value)} />
-                    <Line type="monotone" dataKey="revenue" stroke="#2D7568" strokeWidth={3} dot={false} activeDot={{ r: 5 }} />
-                  </LineChart>
+                    <Tooltip formatter={(value) => [formatCurrency(value), 'Doanh thu']} />
+                    <Bar dataKey="revenue" fill="#2D7568" radius={[5, 5, 0, 0]} maxBarSize={38} />
+                  </BarChart>
                 </ResponsiveContainer>
               ) : <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Chưa có dữ liệu doanh thu trong khoảng thời gian này" />}
             </Card>
@@ -98,9 +98,9 @@ export default function AdminDashboardPage() {
                   <BarChart data={analytics.paymentMethods} margin={{ top: 10, right: 10, bottom: 4, left: 0 }}>
                     <CartesianGrid stroke="#e7ece7" strokeDasharray="3 5" vertical={false} />
                     <XAxis dataKey="method" tickFormatter={(value) => PAYMENT_METHOD[value] || value} tickLine={false} axisLine={false} />
-                    <YAxis allowDecimals={false} tickLine={false} axisLine={false} />
-                    <Tooltip labelFormatter={(value) => PAYMENT_METHOD[value] || value} />
-                    <Bar dataKey="count" fill="#2D7568" radius={[5, 5, 0, 0]} />
+                    <YAxis tickLine={false} axisLine={false} width={66} tickFormatter={(value) => `${Math.round(value / 1000000)}tr`} />
+                    <Tooltip labelFormatter={(value) => PAYMENT_METHOD[value] || value} formatter={(value) => [formatCurrency(value), 'Số tiền']} />
+                    <Bar dataKey="amount" fill="#2D7568" radius={[5, 5, 0, 0]} maxBarSize={48} />
                   </BarChart>
                 </ResponsiveContainer>
               ) : <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Chưa có giao dịch thanh toán để thống kê" />}

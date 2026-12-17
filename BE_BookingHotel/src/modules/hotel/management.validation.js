@@ -1,7 +1,8 @@
 const Joi = require('joi');
 const imageSourceSchema = Joi.string().trim().max(500).custom((value, helpers) => {
   const localImagePath = /^\/images\/(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9._/-]*$/i.test(value);
-  if (localImagePath) return value;
+  const uploadedImagePath = /^\/uploads\/rooms\/(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9._-]*$/i.test(value);
+  if (localImagePath || uploadedImagePath) return value;
   try {
     const url = new URL(value);
     if (['http:', 'https:'].includes(url.protocol) && url.hostname) return value;

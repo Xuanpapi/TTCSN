@@ -268,6 +268,7 @@ async function seedHotelData() {
   await pool.query(
     `INSERT INTO users (email, password_hash, full_name, role) VALUES
       ('admin@hotel.local',$1,'Quản trị Hotel','admin'), ('reception@hotel.local',$2,'Lễ tân Hotel','receptionist'),
+      ('housekeeping@hotel.local',$2,'Quản lý Buồng phòng','housekeeping'),
       ('customer@hotel.local',$3,'Khách hàng Demo','customer') ON CONFLICT (email) DO NOTHING`, hashes,
   );
   const types = [
