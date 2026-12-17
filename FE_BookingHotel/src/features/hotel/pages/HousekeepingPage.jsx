@@ -3,7 +3,8 @@ import { Alert, Button, Card, Empty, Select, Table, Tag, Typography, message } f
 import { ReloadOutlined, ToolOutlined } from '@ant-design/icons';
 import { hotelApi } from '../api/hotel.api';
 
-const TASK_STATUS = { dirty: ['Chờ dọn', 'red'], assigned: ['Đã phân công', 'orange'], cleaning: ['Đang dọn', 'purple'], ready: ['Đã sẵn sàng', 'green'], cancelled: ['Đã hủy', 'default'] };
+const TASK_STATUS = { dirty: ['Chờ dọn', 'red'], assigned: ['Đã phân công', 'orange'], cleaning: ['Đang dọn', 'purple'], maintenance: ['Bảo trì', 'gold'], ready: ['Đã sẵn sàng', 'green'], cancelled: ['Đã hủy', 'default'] };
+const EDITABLE_TASK_STATUS = ['dirty', 'assigned', 'cleaning', 'maintenance', 'ready'];
 const PRIORITY = { low: 'Thấp', normal: 'Bình thường', high: 'Cao', urgent: 'Khẩn cấp' };
 
 export default function HousekeepingPage() {
@@ -56,8 +57,7 @@ export default function HousekeepingPage() {
 
   const markMaintenance = async (row) => {
     try {
-      await hotelApi.updateRoomStatus(row.roomId, 'maintenance');
-      await hotelApi.updateHousekeepingTask(row.id, 'cancelled');
+      await hotelApi.updateHousekeepingTask(row.id, 'maintenance');
       message.success(`Phòng ${row.roomNumber} đã chuyển sang Bảo trì`);
       await fetchTasks(true);
     } catch (err) {
@@ -73,9 +73,9 @@ export default function HousekeepingPage() {
     { title: 'Trạng thái', dataIndex: 'status', render: (value) => <Tag color={TASK_STATUS[value]?.[1]}>{TASK_STATUS[value]?.[0] || value}</Tag> },
     {
       title: 'Cập nhật',
-      render: (_, row) => <Select value={row.status} style={{ width: 150 }} onChange={(value) => change(row.id, value)} options={Object.entries(TASK_STATUS).map(([value, label]) => ({ value, label: label[0] }))} />,
+      render: (_, row) => <Select value={row.status} style={{ width: 150 }} onChange={(value) => change(row.id, value)} options={EDITABLE_TASK_STATUS.map((value) => ({ value, label: TASK_STATUS[value][0] }))} />,
     },
-    { title: 'Bảo trì', render: (_, row) => <Button size="small" icon={<ToolOutlined />} onClick={() => markMaintenance(row)}>Bảo trì</Button> },
+    { title: 'Bảo trì', render: (_, row) => row.status !== 'maintenance' && <Button size="small" icon={<ToolOutlined />} onClick={() => markMaintenance(row)}>Bảo trì</Button> },
   ];
 
   return (

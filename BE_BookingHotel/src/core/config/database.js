@@ -177,6 +177,8 @@ CREATE TABLE IF NOT EXISTS hotel_housekeeping_tasks (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+ALTER TABLE hotel_housekeeping_tasks DROP CONSTRAINT IF EXISTS hotel_housekeeping_tasks_status_check;
+ALTER TABLE hotel_housekeeping_tasks ADD CONSTRAINT hotel_housekeeping_tasks_status_check CHECK (status IN ('dirty','assigned','cleaning','ready','cancelled','maintenance'));
 CREATE TABLE IF NOT EXISTS hotel_daily_rates (
   id SERIAL PRIMARY KEY,
   room_type_id INTEGER NOT NULL REFERENCES hotel_room_types(id) ON DELETE CASCADE,

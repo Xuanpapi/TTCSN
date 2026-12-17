@@ -205,20 +205,21 @@ async function settleInvoice(bookingId, paymentMethod, user) {
 }
 
 async function getHousekeepingTasks(status) {
-  const params = []; const where = status ? 'WHERE h.status=$1' : '';
-  if (status) params.push(status);
-  const result = await pool.query(`SELECT h.id,h.room_id AS "roomId",r.room_number AS "roomNumber",r.floor,h.booking_id AS "bookingId",h.task_type AS "taskType",h.priority,h.status,h.notes,h.created_at AS "createdAt" FROM hotel_housekeeping_tasks h JOIN hotel_rooms r ON r.id=h.room_id ${where} ORDER BY CASE h.priority WHEN 'urgent' THEN 1 WHEN 'high' THEN 2 ELSE 3 END,h.created_at`, params);
+  const params = [];
+  const conditions = ["r.status IN ('dirty','cleaning','maintenance')", "h.status NOT IN ('ready','cancelled')"];
+  if (status) { params.push(status); conditions.push(`h.status=$${params.length}`); }
+  const result = await pool.query(`SELECT h.id,h.room_id AS "roomId",r.room_number AS "roomNumber",r.floor,r.status AS "roomStatus",h.booking_id AS "bookingId",h.task_type AS "taskType",h.priority,h.status,h.notes,h.created_at AS "createdAt" FROM hotel_housekeeping_tasks h JOIN hotel_rooms r ON r.id=h.room_id WHERE ${conditions.join(' AND ')} ORDER BY CASE h.priority WHEN 'urgent' THEN 1 WHEN 'high' THEN 2 ELSE 3 END,h.created_at`, params);
   return result.rows;
 }
 async function updateHousekeepingTask(id, status, user) {
-  if (!['dirty', 'assigned', 'cleaning', 'ready', 'cancelled'].includes(status)) throw new ApiError(400, 'INVALID_TASK_STATUS', 'Trạng thái housekeeping không hợp lệ');
+  if (!['dirty', 'assigned', 'cleaning', 'ready', 'cancelled', 'maintenance'].includes(status)) throw new ApiError(400, 'INVALID_TASK_STATUS', 'Trạng thái housekeeping không hợp lệ');
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
     const task = (await client.query('SELECT * FROM hotel_housekeeping_tasks WHERE id=$1 FOR UPDATE', [id])).rows[0];
     if (!task) throw new ApiError(404, 'TASK_NOT_FOUND', 'Không tìm thấy nhiệm vụ dọn phòng');
     await client.query('UPDATE hotel_housekeeping_tasks SET status=$1,assigned_to=COALESCE(assigned_to,$2),updated_at=NOW() WHERE id=$3', [status, user.id, id]);
-    const roomStatus = status === 'ready' ? 'ready' : status === 'cleaning' ? 'cleaning' : status === 'dirty' ? 'dirty' : null;
+    const roomStatus = { dirty: 'dirty', cleaning: 'cleaning', ready: 'ready', maintenance: 'maintenance' }[status] || null;
     if (roomStatus) await client.query('UPDATE hotel_rooms SET status=$1,updated_at=NOW() WHERE id=$2', [roomStatus, task.room_id]);
     await audit(client, user, 'HOUSEKEEPING_STATUS_CHANGED', 'housekeeping_task', id, { status: task.status }, { status });
     await client.query('COMMIT');
