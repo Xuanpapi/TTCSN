@@ -1,43 +1,40 @@
 /**
- * Nơi DUY NHẤT đọc/ghi phiên đăng nhập trên trình duyệt.
+ * Nơi DUY NHẤT đọc/ghi token phiên trên trình duyệt.
  *
- * "Ghi nhớ đăng nhập":
- *   - có tích   → localStorage   : giữ phiên tới khi JWT hết hạn (7 ngày, FR-08)
- *   - không tích → sessionStorage : đóng trình duyệt là phải đăng nhập lại
+ * Phiên được quản lý phía server (bảng user_sessions, idle 30 phút / tối đa 8 giờ).
+ * Trình duyệt chỉ giữ token trong sessionStorage:
+ *   - F5 / điều hướng trong tab vẫn còn phiên
+ *   - đóng tab / trình duyệt là mất token, sang ngày mới phải đăng nhập lại
  *
- * ⚠️ Không đọc thẳng localStorage.getItem('token') ở nơi khác — sẽ bỏ sót phiên trong sessionStorage.
+ * Không lưu thông tin user/role ở đây — role luôn lấy lại từ server qua GET /auth/me.
  */
-const TOKEN_KEY = 'token';
-const USER_KEY = 'user';
+const SESSION_KEY = 'aurora_hotel.session.v1';
+const LEGACY_KEYS = ['token', 'user'];
 
-const stores = () => [globalThis.localStorage, globalThis.sessionStorage].filter(Boolean);
+const stores = () => [globalThis.sessionStorage, globalThis.localStorage].filter(Boolean);
 
 const safe = (fn, fallback = null) => {
   try { return fn(); } catch { return fallback; }
 };
 
-/** Kho đang chứa phiên hiện tại (nếu có) */
-const activeStore = () => stores().find((s) => safe(() => s.getItem(TOKEN_KEY)));
-
 export const authStorage = {
-  getToken: () => safe(() => activeStore()?.getItem(TOKEN_KEY) ?? null),
+  getSession: () => safe(() => {
+    const raw = globalThis.sessionStorage?.getItem(SESSION_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed.token !== 'string' || !parsed.token) return null;
+    return parsed;
+  }),
 
-  getUser: () => safe(() => JSON.parse(activeStore()?.getItem(USER_KEY) || 'null')),
+  getToken: () => authStorage.getSession()?.token ?? null,
 
-  save: ({ token, user }, remember = true) => {
+  save: ({ token, expiresAt }) => {
     authStorage.clear();
-    const store = remember ? globalThis.localStorage : globalThis.sessionStorage;
-    safe(() => {
-      store.setItem(TOKEN_KEY, token);
-      store.setItem(USER_KEY, JSON.stringify(user));
-    });
+    safe(() => globalThis.sessionStorage.setItem(SESSION_KEY, JSON.stringify({ token, expiresAt: expiresAt || null })));
   },
 
-  /** Cập nhật thông tin người dùng trong đúng kho đang dùng (VD sau khi đổi mật khẩu) */
-  updateUser: (user) => safe(() => activeStore()?.setItem(USER_KEY, JSON.stringify(user))),
-
-  clear: () => stores().forEach((s) => safe(() => {
-    s.removeItem(TOKEN_KEY);
-    s.removeItem(USER_KEY);
+  clear: () => stores().forEach((store) => safe(() => {
+    store.removeItem(SESSION_KEY);
+    LEGACY_KEYS.forEach((key) => store.removeItem(key));
   })),
 };

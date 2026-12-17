@@ -1,6 +1,7 @@
 const bcrypt = require('bcryptjs');
 const { Pool } = require('pg');
 const config = require('./index');
+const { reconcileHousekeeping } = require('../../modules/hotel/housekeeping-sync');
 
 const pool = new Pool({
   host: config.database.host,
@@ -21,6 +22,15 @@ CREATE TABLE IF NOT EXISTS users (
   is_active BOOLEAN NOT NULL DEFAULT TRUE, must_change_password BOOLEAN NOT NULL DEFAULT FALSE,
   last_login_at TIMESTAMPTZ, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+CREATE TABLE IF NOT EXISTS user_sessions (
+  id SERIAL PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  token_hash CHAR(64) NOT NULL UNIQUE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), last_seen_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  expires_at TIMESTAMPTZ NOT NULL, absolute_expires_at TIMESTAMPTZ NOT NULL,
+  revoked_at TIMESTAMPTZ, revoked_reason VARCHAR(50)
+);
+CREATE INDEX IF NOT EXISTS idx_user_sessions_user ON user_sessions(user_id);
+CREATE INDEX IF NOT EXISTS idx_user_sessions_expiry ON user_sessions(expires_at);
 CREATE TABLE IF NOT EXISTS hotel_room_types (
   id SERIAL PRIMARY KEY, name VARCHAR(120) NOT NULL UNIQUE, code VARCHAR(30) NOT NULL UNIQUE,
   description TEXT DEFAULT '', area_m2 NUMERIC(8,2) NOT NULL DEFAULT 25,
@@ -291,7 +301,7 @@ async function seedHotelData() {
 
 async function connectDatabase() {
   const client = await pool.connect();
-  try { await client.query('SELECT 1'); await client.query(schemaSql); await seedHotelData(); console.log(`[DB] PostgreSQL connected -> ${config.database.name}`); }
+  try { await client.query('SELECT 1'); await client.query(schemaSql); await seedHotelData(); await reconcileHousekeeping(client); console.log(`[DB] PostgreSQL connected -> ${config.database.name}`); }
   finally { client.release(); }
 }
 async function closeDatabase() { await pool.end(); }

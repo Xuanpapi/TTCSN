@@ -138,6 +138,12 @@ async function updateUser(id, data, actor) {
   const old = (await pool.query('SELECT id,email,full_name AS "fullName",role,is_active AS "isActive" FROM users WHERE id=$1', [id])).rows[0];
   if (!old) throw new ApiError(404, 'USER_NOT_FOUND', 'Không tìm thấy tài khoản');
   const result = await pool.query('UPDATE users SET role=COALESCE($1,role),is_active=COALESCE($2,is_active),updated_at=NOW() WHERE id=$3 RETURNING id,email,full_name AS "fullName",role,is_active AS "isActive"', [data.role ?? null, data.isActive ?? null, id]);
+  // Khoá tài khoản hoặc đổi vai trò -> thu hồi toàn bộ phiên hiện có, buộc đăng nhập lại với quyền mới.
+  const roleChanged = data.role !== undefined && data.role !== old.role;
+  const locked = data.isActive === false;
+  if (roleChanged || locked) {
+    await pool.query('UPDATE user_sessions SET revoked_at=NOW(), revoked_reason=$2 WHERE user_id=$1 AND revoked_at IS NULL', [id, locked ? 'locked' : 'role_changed']);
+  }
   await audit(actor, 'USER_UPDATED', 'user', id, old, result.rows[0]);
   return result.rows[0];
 }

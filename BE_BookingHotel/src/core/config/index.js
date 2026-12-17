@@ -25,8 +25,9 @@ const config = {
   },
 
   auth: {
-    jwtSecret: process.env.JWT_SECRET || 'dev_secret_key_change_in_production',
-    jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
+    // Phiên lưu ở bảng user_sessions: idle timeout + thời hạn tối đa từ lúc đăng nhập.
+    sessionIdleMinutes: parseInt(process.env.SESSION_IDLE_MINUTES, 10) || 30,
+    sessionAbsoluteHours: parseInt(process.env.SESSION_ABSOLUTE_HOURS, 10) || 8,
     bcryptSaltRounds: parseInt(process.env.BCRYPT_SALT_ROUNDS, 10) || 10,
   },
 

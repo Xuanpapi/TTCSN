@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Button, Card, Empty, Select, Table, Tag, Typography, message } from 'antd';
 import { ReloadOutlined, ToolOutlined } from '@ant-design/icons';
 import { hotelApi } from '../api/hotel.api';
@@ -11,32 +11,44 @@ export default function HousekeepingPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    let active = true;
-    hotelApi.getHousekeepingTasks()
-      .then((data) => { if (active) setTasks(data); })
-      .catch((err) => { if (active) setError(err.response?.data?.message || 'Không thể tải công việc dọn phòng'); })
-      .finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
+  const aliveRef = useRef(true);
+
+  const fetchTasks = useCallback(async (silent = false) => {
+    if (!silent) { setLoading(true); setError(''); }
+    try {
+      const data = await hotelApi.getHousekeepingTasks();
+      if (aliveRef.current) setTasks(data);
+    } catch (err) {
+      if (aliveRef.current && !silent) setError(err.response?.data?.message || 'Không thể tải công việc dọn phòng');
+    } finally {
+      if (aliveRef.current && !silent) setLoading(false);
+    }
   }, []);
 
-  const refresh = async () => {
-    setLoading(true);
-    setError('');
-    try {
-      setTasks(await hotelApi.getHousekeepingTasks());
-    } catch (err) {
-      setError(err.response?.data?.message || 'Không thể tải công việc dọn phòng');
-    } finally {
-      setLoading(false);
-    }
-  };
+  // Tự làm mới mỗi 10 giây khi tab đang hiển thị + khi quay lại tab, để thay đổi từ lễ tân/admin hiện ra không cần F5.
+  useEffect(() => {
+    aliveRef.current = true;
+    fetchTasks(false);
+    const timer = setInterval(() => { if (document.visibilityState === 'visible') fetchTasks(true); }, 10000);
+    const onFocus = () => fetchTasks(true);
+    const onVisibility = () => { if (document.visibilityState === 'visible') fetchTasks(true); };
+    window.addEventListener('focus', onFocus);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      aliveRef.current = false;
+      clearInterval(timer);
+      window.removeEventListener('focus', onFocus);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [fetchTasks]);
+
+  const refresh = () => fetchTasks(false);
 
   const change = async (id, status) => {
     try {
       await hotelApi.updateHousekeepingTask(id, status);
       message.success('Đã cập nhật công việc');
-      await refresh();
+      await fetchTasks(true);
     } catch (err) {
       message.error(err.response?.data?.message || 'Không cập nhật được công việc');
     }
@@ -47,7 +59,7 @@ export default function HousekeepingPage() {
       await hotelApi.updateRoomStatus(row.roomId, 'maintenance');
       await hotelApi.updateHousekeepingTask(row.id, 'cancelled');
       message.success(`Phòng ${row.roomNumber} đã chuyển sang Bảo trì`);
-      await refresh();
+      await fetchTasks(true);
     } catch (err) {
       message.error(err.response?.data?.message || 'Không chuyển được phòng sang Bảo trì');
     }

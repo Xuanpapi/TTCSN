@@ -8,21 +8,33 @@ const axiosClient = axios.create({
   timeout: 15000,
 });
 
-// Gắn JWT vào mọi request
+// Gắn token phiên vào mọi request
 axiosClient.interceptors.request.use((config) => {
   const token = authStorage.getToken();
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
 });
 
-// Token hết hạn -> xóa và về trang đăng nhập.
-// v1 dùng 1 token hạn 7 ngày, không có refresh token (SRS FR-08).
+// 401 do phiên hết hạn/bị thu hồi -> báo cho AuthProvider tự xoá phiên và điều hướng về /login.
+// Bỏ qua 401 của các API auth (sai mật khẩu, logout…) và không xoá phiên mới nếu request cũ trả muộn.
+const AUTH_ENDPOINTS = ['/auth/login', '/auth/register', '/auth/logout'];
 axiosClient.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
-      authStorage.clear();
-      if (window.location.pathname !== '/login') window.location.href = '/login';
+    const url = error.config?.url || '';
+    const isAuthCall = AUTH_ENDPOINTS.some((path) => url.includes(path));
+    if (error.response?.status === 401 && !isAuthCall) {
+      const rawHeader = error.config?.headers?.Authorization
+        ?? error.config?.headers?.authorization
+        ?? error.config?.headers?.get?.('Authorization');
+      const sentToken = typeof rawHeader === 'string' ? rawHeader.replace(/^Bearer\s+/i, '') : '';
+      const currentToken = authStorage.getToken();
+      if (sentToken && currentToken && sentToken === currentToken) {
+        authStorage.clear();
+        window.dispatchEvent(new CustomEvent('auth:unauthorized', {
+          detail: { message: error.response?.data?.message || 'Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại' },
+        }));
+      }
     }
     return Promise.reject(error);
   },

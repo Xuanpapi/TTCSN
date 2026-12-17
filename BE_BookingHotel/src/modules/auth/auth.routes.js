@@ -25,8 +25,8 @@ router.post('/register', validate(registerSchema), authController.register);
 // 2. Đăng nhập (Public có Rate Limiter)
 router.post('/login', loginLimiter, validate(loginSchema), authController.login);
 
-// 3. Đăng xuất (Yêu cầu đăng nhập)
-router.post('/logout', authenticate, authController.logout);
+// 3. Đăng xuất (idempotent: token hết hạn/thiếu vẫn trả 200 sau khi cố thu hồi phiên)
+router.post('/logout', authController.logout);
 
 // 4. Lấy thông tin tài khoản hiện tại (Yêu cầu đăng nhập)
 router.get('/me', authenticate, authController.getMe);

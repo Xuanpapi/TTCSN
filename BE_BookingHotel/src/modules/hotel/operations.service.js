@@ -1,6 +1,7 @@
 const crypto = require('crypto');
 const { pool } = require('../../core/config/database');
 const ApiError = require('../../core/errors/api-error');
+const { syncTaskWithRoomStatus } = require('./housekeeping-sync');
 
 const STAFF_ROLES = ['admin', 'manager', 'receptionist', 'housekeeping'];
 const ROOM_STATUS_LABEL = { dirty: 'chờ dọn', cleaning: 'đang dọn', occupied: 'đang có khách', maintenance: 'đang bảo trì' };
@@ -149,8 +150,8 @@ async function checkout(id, data, user) {
       VALUES ($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT (booking_id) DO UPDATE SET room_amount=EXCLUDED.room_amount,services_amount=EXCLUDED.services_amount,total_amount=EXCLUDED.total_amount,paid_amount=EXCLUDED.paid_amount,remaining_amount=EXCLUDED.remaining_amount,status=EXCLUDED.status RETURNING *`, [id, `INV-${Date.now()}-${id}`, roomAmount, servicesAmount, totalAmount, paidAmount, remaining, remaining === 0 ? 'paid' : 'issued']);
     const nextStatus = remaining === 0 ? 'completed' : 'checked_out';
     await client.query("UPDATE hotel_bookings SET status=$1,payment_status=CASE WHEN $2=0 THEN 'success' ELSE payment_status END,checked_out_at=NOW(),updated_at=NOW() WHERE id=$3", [nextStatus, remaining, id]);
-    await client.query("UPDATE hotel_rooms SET status='dirty',updated_at=NOW() WHERE id IN (SELECT room_id FROM hotel_booking_rooms WHERE booking_id=$1)", [id]);
-    await client.query("INSERT INTO hotel_housekeeping_tasks (room_id,booking_id,task_type,priority,status) SELECT room_id,$1,'checkout_cleaning','normal','dirty' FROM hotel_booking_rooms WHERE booking_id=$1", [id]);
+    const checkedOutRooms = await client.query("UPDATE hotel_rooms SET status='dirty',updated_at=NOW() WHERE id IN (SELECT room_id FROM hotel_booking_rooms WHERE booking_id=$1) RETURNING id", [id]);
+    for (const room of checkedOutRooms.rows) await syncTaskWithRoomStatus(client, room.id, 'dirty', { bookingId: id, taskType: 'checkout_cleaning' });
     await audit(client, user, 'CHECK_OUT', 'booking', id, { status: booking.status }, { status: nextStatus, invoiceId: invoice.rows[0].id });
     await client.query('COMMIT');
     return { booking: await getBooking(id), invoice: { ...invoice.rows[0], roomAmount, servicesAmount, totalAmount, paidAmount, remainingAmount: remaining } };

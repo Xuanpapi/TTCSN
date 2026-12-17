@@ -13,6 +13,7 @@ const { HOLD_MINUTES, lockActiveHold, markHoldConverted, linkHoldToBooking, expi
 const { createPendingTransaction } = require('./payment.service');
 const { sendBookingConfirmationEmail } = require('./email.service');
 const { releaseCouponUsage } = require('./coupon.service');
+const { syncTaskWithRoomStatus } = require('./housekeeping-sync');
 
 const STAFF_ROLES = ['admin', 'manager', 'receptionist', 'housekeeping'];
 const BOOKING_MANAGER_ROLES = ['admin', 'manager', 'receptionist'];
@@ -528,7 +529,10 @@ async function updateBookingStatus(id, status, user) {
       await client.query("UPDATE hotel_room_holds SET status='cancelled',updated_at=NOW() WHERE id=(SELECT hold_id FROM hotel_bookings WHERE id=$1) AND status='active'", [id]);
     }
     if (status === 'checked_in') await client.query("UPDATE hotel_rooms SET status='occupied', updated_at=NOW() WHERE id IN (SELECT room_id FROM hotel_booking_rooms WHERE booking_id=$1)", [id]);
-    if (status === 'checked_out') await client.query("UPDATE hotel_rooms SET status='cleaning', updated_at=NOW() WHERE id IN (SELECT room_id FROM hotel_booking_rooms WHERE booking_id=$1)", [id]);
+    if (status === 'checked_out') {
+      const rooms = await client.query("UPDATE hotel_rooms SET status='cleaning', updated_at=NOW() WHERE id IN (SELECT room_id FROM hotel_booking_rooms WHERE booking_id=$1) RETURNING id", [id]);
+      for (const room of rooms.rows) await syncTaskWithRoomStatus(client, room.id, 'cleaning', { bookingId: id, taskType: 'checkout_cleaning' });
+    }
     await client.query('INSERT INTO hotel_audit_logs (actor_id,action,entity,entity_id,old_value,new_value) VALUES ($1,$2,$3,$4,$5::jsonb,$6::jsonb)', [
       user?.id || null, `STATUS_${String(status).toUpperCase()}`, 'booking', String(id),
       JSON.stringify({ status: current.status }), JSON.stringify({ status }),
@@ -559,13 +563,23 @@ async function getRooms() {
 }
 async function updateRoomStatus(id, status) {
   if (!['available', 'ready', 'dirty', 'cleaning', 'maintenance'].includes(status)) throw new ApiError(400, 'INVALID_ROOM_STATUS', 'Trạng thái phòng không hợp lệ');
-  const room = (await pool.query('SELECT id, room_number FROM hotel_rooms WHERE id=$1', [id])).rows[0];
-  if (!room) throw new ApiError(404, 'ROOM_NOT_FOUND', 'Không tìm thấy phòng');
-  const staying = await pool.query("SELECT 1 FROM hotel_booking_rooms br JOIN hotel_bookings b ON b.id=br.booking_id WHERE br.room_id=$1 AND b.status='checked_in' LIMIT 1", [id]);
-  if (staying.rowCount) throw new ApiError(409, 'ROOM_OCCUPIED', `Phòng ${room.room_number} đang có khách lưu trú. Hãy trả phòng trước khi đổi trạng thái.`);
-  const result = await pool.query('UPDATE hotel_rooms SET status=$1, updated_at=NOW() WHERE id=$2 RETURNING id, room_number, floor, status', [status, id]);
-  if (!result.rows[0]) throw new ApiError(404, 'ROOM_NOT_FOUND', 'Không tìm thấy phòng');
-  return result.rows[0];
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const room = (await client.query('SELECT id, room_number FROM hotel_rooms WHERE id=$1 FOR UPDATE', [id])).rows[0];
+    if (!room) throw new ApiError(404, 'ROOM_NOT_FOUND', 'Không tìm thấy phòng');
+    const staying = await client.query("SELECT 1 FROM hotel_booking_rooms br JOIN hotel_bookings b ON b.id=br.booking_id WHERE br.room_id=$1 AND b.status='checked_in' LIMIT 1", [id]);
+    if (staying.rowCount) throw new ApiError(409, 'ROOM_OCCUPIED', `Phòng ${room.room_number} đang có khách lưu trú. Hãy trả phòng trước khi đổi trạng thái.`);
+    const result = await client.query('UPDATE hotel_rooms SET status=$1, updated_at=NOW() WHERE id=$2 RETURNING id, room_number, floor, status', [status, id]);
+    await syncTaskWithRoomStatus(client, id, status);
+    await client.query('COMMIT');
+    return result.rows[0];
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
 }
 
 async function getDashboard() {

@@ -18,7 +18,10 @@ const login = asyncHandler(async (req, res) => {
 });
 
 const logout = asyncHandler(async (req, res) => {
-  // Client tự hủy JWT lưu trong localStorage/cookie
+  // Thu hồi phiên nếu token còn hợp lệ; token thiếu/hết hạn vẫn trả thành công (idempotent).
+  const header = req.headers.authorization;
+  const token = header?.startsWith('Bearer ') ? header.slice(7).trim() : null;
+  await authService.logout(token);
   return ApiResponse.success(res, null, 'Đăng xuất thành công');
 });
 
@@ -28,7 +31,7 @@ const getMe = asyncHandler(async (req, res) => {
 });
 
 const changePassword = asyncHandler(async (req, res) => {
-  await authService.changePassword(req.user.id, req.body);
+  await authService.changePassword(req.user.id, req.body, req.session.id);
   return ApiResponse.success(res, null, 'Đổi mật khẩu thành công');
 });
 

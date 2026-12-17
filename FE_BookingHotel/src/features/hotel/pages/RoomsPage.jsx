@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Button, Card, Empty, Select, Tag, Typography, message } from 'antd';
 import { hotelApi } from '../api/hotel.api';
 
@@ -10,31 +10,42 @@ export default function RoomsPage() {
   const [rooms, setRooms] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const load = async () => {
-    setLoading(true);
-    setError('');
+  const aliveRef = useRef(true);
+
+  const load = useCallback(async (silent = false) => {
+    if (!silent) { setLoading(true); setError(''); }
     try {
-      setRooms(await hotelApi.getRooms());
+      const data = await hotelApi.getRooms();
+      if (aliveRef.current) setRooms(data);
     } catch (err) {
-      setError(err.response?.data?.message || 'Không thể tải sơ đồ phòng');
+      if (aliveRef.current && !silent) setError(err.response?.data?.message || 'Không thể tải sơ đồ phòng');
     } finally {
-      setLoading(false);
+      if (aliveRef.current && !silent) setLoading(false);
     }
-  };
-  useEffect(() => {
-    let active = true;
-    hotelApi.getRooms()
-      .then((data) => { if (active) setRooms(data); })
-      .catch((err) => { if (active) setError(err.response?.data?.message || 'Không thể tải sơ đồ phòng'); })
-      .finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
   }, []);
+
+  // Tự làm mới mỗi 10 giây khi tab đang hiển thị + khi quay lại tab, để thay đổi từ buồng phòng hiện ra không cần F5.
+  useEffect(() => {
+    aliveRef.current = true;
+    load(false);
+    const timer = setInterval(() => { if (document.visibilityState === 'visible') load(true); }, 10000);
+    const onFocus = () => load(true);
+    const onVisibility = () => { if (document.visibilityState === 'visible') load(true); };
+    window.addEventListener('focus', onFocus);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      aliveRef.current = false;
+      clearInterval(timer);
+      window.removeEventListener('focus', onFocus);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [load]);
 
   const change = async (id, status) => {
     try {
       await hotelApi.updateRoomStatus(id, status);
       message.success('Đã cập nhật trạng thái phòng');
-      load();
+      await load(true);
     } catch (err) {
       message.error(err.response?.data?.message || 'Không cập nhật được trạng thái phòng');
     }
@@ -60,7 +71,7 @@ export default function RoomsPage() {
   return <div className="content-wrap admin-page room-map-page">
     <div className="section-heading">
       <div><Typography.Text className="eyebrow">TRẠNG THÁI LƯU TRÚ</Typography.Text><Typography.Title className="admin-page-title" level={2}>Sơ đồ phòng</Typography.Title></div>
-      <Button onClick={load} loading={loading}>Làm mới</Button>
+      <Button onClick={() => load(false)} loading={loading}>Làm mới</Button>
     </div>
     {error && <Alert type="error" showIcon message={error} style={{ marginBottom: 16 }} />}
     <Card className="room-status-summary" style={{ marginBottom: 16 }}>

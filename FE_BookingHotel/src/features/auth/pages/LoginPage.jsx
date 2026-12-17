@@ -14,7 +14,7 @@ const demoAccounts = [
 ];
 
 export default function LoginPage() {
-  const { login } = useAuth();
+  const { login, sessionNotice } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [form] = Form.useForm();
@@ -53,7 +53,7 @@ export default function LoginPage() {
           <div className="brand-inline"><span className="brand-mark">A</span><b>AURORA HOTEL</b></div>
           <Title level={2}>Đăng nhập</Title>
           <Text type="secondary">Dùng email đã đăng ký để tiếp tục.</Text>
-          {error && <Alert style={{ marginTop: 20 }} type="error" showIcon message={error} />}
+          {(error || sessionNotice) && <Alert style={{ marginTop: 20 }} type="error" showIcon message={error || sessionNotice} />}
           <Form form={form} layout="vertical" onFinish={submit} style={{ marginTop: 24 }}>
             <Form.Item label="Email" name="email" rules={[{ required: true, type: 'email', message: 'Nhập email hợp lệ' }]}>
               <Input size="large" prefix={<MailOutlined />} placeholder="name@example.com" autoComplete="email" />

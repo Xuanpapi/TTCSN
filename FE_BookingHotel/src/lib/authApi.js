@@ -7,6 +7,6 @@ export const authApi = {
   // Nhận token tường minh: phiên phía client đã bị xoá trước khi gọi, nên header
   // không còn tự gắn được từ authStorage nữa.
   logout: (token) => USE_MOCK ? Promise.resolve() : axiosClient.post('/auth/logout', null, token ? { headers: { Authorization: `Bearer ${token}` } } : undefined),
-  me: () => axiosClient.get('/auth/me'),
+  me: () => USE_MOCK ? mockAuth.me() : axiosClient.get('/auth/me'),
   changePassword: (data) => USE_MOCK ? mockAuth.changePassword(data) : axiosClient.patch('/auth/change-password', data),
 };

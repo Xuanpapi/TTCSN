@@ -37,7 +37,12 @@ const accounts = [
   { id: '2', email: 'reception@hotel.local', password: 'Staff@123', fullName: 'Lễ tân Hotel', role: 'receptionist' },
   { id: '3', email: 'customer@hotel.local', password: 'Customer@123', fullName: 'Khách hàng Demo', role: 'customer' },
 ];
-const currentUser = () => authStorage.getUser();
+const currentUser = () => {
+  const token = authStorage.getToken();
+  if (!token?.startsWith('mock-')) return null;
+  const account = accounts.find((item) => `mock-${item.id}` === token);
+  return account ? { id: account.id, email: account.email, fullName: account.fullName, role: account.role } : null;
+};
 const overlaps = (item, dates) => item.checkIn < dates.checkOut && item.checkOut > dates.checkIn;
 const todayText = () => {
   const date = new Date();
@@ -96,12 +101,17 @@ export const mockAuth = {
     const found = accounts.find((account) => account.email === email && account.password === password);
     if (!found) fail('Email hoặc mật khẩu không chính xác');
     const user = { id: found.id, email: found.email, fullName: found.fullName, role: found.role, mustChangePassword: false };
-    return wait({ token: 'mock-' + found.id, user });
+    return wait({ token: 'mock-' + found.id, expiresAt: new Date(Date.now() + 30 * 60 * 1000).toISOString(), user });
   },
   register: async ({ email, password, fullName }) => {
     const user = { id: 'u-' + Date.now(), email, fullName, role: 'customer', mustChangePassword: false };
     accounts.push({ ...user, password });
-    return wait({ token: 'mock-' + user.id, user });
+    return wait({ token: 'mock-' + user.id, expiresAt: new Date(Date.now() + 30 * 60 * 1000).toISOString(), user });
+  },
+  me: async () => {
+    const user = currentUser();
+    if (!user) fail('Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại');
+    return wait({ ...user, mustChangePassword: false });
   },
   changePassword: async () => wait(null),
 };

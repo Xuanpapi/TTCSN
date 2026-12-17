@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
+import { Spin } from 'antd';
 import { useAuth } from '../context/AuthContext';
 import { safeRedirectPath } from './paths';
 import { MANAGEMENT_ROLES, ROLES, STAFF_ROLES } from '../constants/roles';
@@ -28,6 +29,9 @@ function GuestRoute({ children }) {
   return children;
 }
 export default function AppRoutes() {
+  const { initializing } = useAuth();
+  // Chờ kiểm tra phiên với server (/auth/me) rồi mới điều hướng, tránh nháy sang trang sai role.
+  if (initializing) return <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center' }}><Spin size="large" /></div>;
   return <Routes>
     <Route element={<RoleRoute><SiteLayout /></RoleRoute>}>
       <Route path="/" element={<Root />} />
