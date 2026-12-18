@@ -1,7 +1,11 @@
 const bcrypt = require('bcryptjs');
-const { Pool } = require('pg');
+const { Pool, types } = require('pg');
 const config = require('./index');
+const { VN_TIMEZONE } = require('../utils/datetime');
 const { reconcileHousekeeping } = require('../../modules/hotel/housekeeping-sync');
+
+// Cột DATE trả nguyên chuỗi YYYY-MM-DD, tránh JS Date làm lệch ngày theo múi giờ.
+types.setTypeParser(1082, (value) => value);
 
 const pool = new Pool({
   host: config.database.host,
@@ -12,6 +16,8 @@ const pool = new Pool({
   max: config.database.max,
   idleTimeoutMillis: config.database.idleTimeoutMillis,
   connectionTimeoutMillis: 10000,
+  // Để CURRENT_DATE, NOW()::date, TO_CHAR(...) tính theo ngày giờ Việt Nam.
+  options: `-c timezone=${VN_TIMEZONE}`,
 });
 
 // Schema Hotel Booking. Prefix hotel_ giúp tách dữ liệu khỏi database KTX cũ.

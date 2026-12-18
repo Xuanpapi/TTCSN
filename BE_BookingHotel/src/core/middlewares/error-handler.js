@@ -4,6 +4,7 @@
  */
 
 const ApiError = require('../errors/api-error');
+const { serializeVietnamTime } = require('../utils/datetime');
 const logger = require('../logger/logger');
 const config = require('../config');
 
@@ -96,7 +97,7 @@ const errorHandler = (err, req, res, next) => {
   return res.status(statusCode).json({
     code: errorCode,
     message,
-    data,
+    data: serializeVietnamTime(data),
   });
 };
 

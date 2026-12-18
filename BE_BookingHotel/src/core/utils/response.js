@@ -3,6 +3,8 @@
  * Định dạng: { code, message, data }
  */
 
+const { serializeVietnamTime } = require('./datetime');
+
 const ApiResponse = {
   /**
    * Trả về kết quả thành công HTTP 200
@@ -11,7 +13,7 @@ const ApiResponse = {
     return res.status(statusCode).json({
       code: 'OK',
       message,
-      data,
+      data: serializeVietnamTime(data),
     });
   },
 
@@ -22,7 +24,7 @@ const ApiResponse = {
     return res.status(201).json({
       code: 'OK',
       message,
-      data,
+      data: serializeVietnamTime(data),
     });
   },
 
@@ -34,13 +36,13 @@ const ApiResponse = {
     return res.status(200).json({
       code: 'OK',
       message,
-      data: {
+      data: serializeVietnamTime({
         items,
         total: Number(total),
         page: Number(page),
         limit: Number(limit),
         ...extra,
-      },
+      }),
     });
   },
 
@@ -51,9 +53,10 @@ const ApiResponse = {
     return res.status(statusCode).json({
       code: errorCode,
       message,
-      data,
+      data: serializeVietnamTime(data),
     });
   },
 };
 
 module.exports = ApiResponse;
+
