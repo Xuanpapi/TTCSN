@@ -1132,6 +1132,13 @@ a:focus-visible,
   border-inline-start: 4px solid var(--jade);
 }
 
+.frontdesk-detail-loading {
+  min-height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .management-page .ant-tabs-content {
   min-width: 0;
 }
@@ -1673,5 +1680,17 @@ a:focus-visible,
     padding: 24px;
     color: #000;
     background: #fff;
+  }
+
+  .ant-modal-root,
+  .ant-modal-wrap,
+  .ant-modal,
+  .ant-modal-content,
+  .ant-modal-body {
+    position: static !important;
+    overflow: visible !important;
+    max-height: none !important;
+    height: auto !important;
+    transform: none !important;
   }
 }

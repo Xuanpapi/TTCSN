@@ -3,7 +3,7 @@ import { Alert, Button, Card, Descriptions, Empty, Input, List, Modal, Popconfir
 import { CalendarOutlined, EnvironmentOutlined, QrcodeOutlined, SearchOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { hotelApi } from '../api/hotel.api';
-import { formatCurrency } from '../../../utils/formatter';
+import { formatCurrency, formatDate, formatDateTime } from '../../../utils/formatter';
 
 const { Title, Text } = Typography;
 const BOOKING_STATUS = { pending_payment: 'Chờ thanh toán', confirmed: 'Đã xác nhận', checked_in: 'Đang lưu trú', checked_out: 'Đã trả phòng', completed: 'Hoàn thành', cancelled: 'Đã hủy', expired: 'Đã hết hạn', no_show: 'Không đến' };
@@ -149,7 +149,7 @@ export default function CustomerBookingsPage() {
                   <Title level={4}>#{item.bookingCode}</Title>
                   <Space direction="vertical" size={5}>
                     <Text><EnvironmentOutlined /> {item.roomTypeName} {item.roomNumbers?.length ? `· Phòng ${item.roomNumbers.join(', ')}` : item.roomNumber ? `· Phòng ${item.roomNumber}` : ''}</Text>
-                    <Text><CalendarOutlined /> {item.checkIn} → {item.checkOut} ({item.nights} đêm)</Text>
+                    <Text><CalendarOutlined /> {formatDate(item.checkIn)} → {formatDate(item.checkOut)} ({item.nights} đêm)</Text>
                     <Text strong>{formatCurrency(item.totalAmount)}</Text>
                   </Space>
                 </div>
@@ -180,9 +180,10 @@ export default function CustomerBookingsPage() {
         {selected && <Space direction="vertical" style={{ width: '100%' }}>
           <Descriptions column={1}>
             <Descriptions.Item label="Trạng thái"><Tag>{BOOKING_STATUS[selected.status] || selected.status}</Tag></Descriptions.Item>
+            <Descriptions.Item label="Ngày đặt">{formatDateTime(selected.createdAt)}</Descriptions.Item>
             <Descriptions.Item label="Khách hàng">{selected.guestName} · {selected.guestPhone}</Descriptions.Item>
             <Descriptions.Item label="Phòng">{selected.roomNumbers?.join(', ')}</Descriptions.Item>
-            <Descriptions.Item label="Lưu trú">{selected.checkIn} → {selected.checkOut}</Descriptions.Item>
+            <Descriptions.Item label="Lưu trú">{formatDate(selected.checkIn)} → {formatDate(selected.checkOut)}</Descriptions.Item>
             <Descriptions.Item label="Tiền phòng">{formatCurrency(selected.roomAmount ?? selected.totalAmount)}</Descriptions.Item>
             {Number(selected.servicesAmount) > 0 && <Descriptions.Item label="Dịch vụ đã chọn / phát sinh">{formatCurrency(selected.servicesAmount)}</Descriptions.Item>}
             {selected.services?.map((service) => (

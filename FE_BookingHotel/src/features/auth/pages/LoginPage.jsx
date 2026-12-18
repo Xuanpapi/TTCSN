@@ -10,7 +10,7 @@ const { Title, Text } = Typography;
 const demoAccounts = [
   { role: 'Khách hàng', email: 'customer@hotel.local', password: 'Customer@123' },
   { role: 'Lễ tân', email: 'reception@hotel.local', password: 'Staff@123' },
-  { role: 'Quản lý phòng', email: 'housekeeping@hotel.local', password: 'Staff@123' },
+  { role: 'Buồng phòng', email: 'housekeeping@hotel.local', password: 'Staff@123' },
   { role: 'Quản trị viên', email: 'admin@hotel.local', password: 'Admin@123' },
 ];
 

@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Button, Card, Col, Descriptions, Form, Input, InputNumber, Modal, Popconfirm, Row, Select, Space, Table, Tag, Typography } from 'antd';
+import { Alert, Button, Card, Col, Descriptions, Form, Input, InputNumber, Modal, Popconfirm, Row, Select, Space, Spin, Table, Tag, Typography } from 'antd';
 import { CameraOutlined, CheckCircleOutlined, CloseCircleOutlined, EyeOutlined, LoginOutlined, LogoutOutlined, PlusOutlined, PrinterOutlined, QrcodeOutlined, ReloadOutlined, SearchOutlined, UploadOutlined } from '@ant-design/icons';
 import { hotelApi } from '../api/hotel.api';
 import { useAuth } from '../../../context/AuthContext';
-import { formatCurrency } from '../../../utils/formatter';
+import { formatCurrency, formatDate, formatDateTime } from '../../../utils/formatter';
 
 const BOOKING_STATUS = { pending_payment: 'Chờ thanh toán', confirmed: 'Đã xác nhận', checked_in: 'Đang lưu trú', checked_out: 'Đã trả phòng', completed: 'Hoàn thành', cancelled: 'Đã hủy', expired: 'Đã hết hạn', no_show: 'Không đến' };
 const PAYMENT_STATUS = { pending: 'Chờ thanh toán', success: 'Đã thanh toán', failed: 'Thất bại', refunded: 'Đã hoàn tiền', cancelled: 'Đã hủy' };
@@ -41,6 +41,9 @@ export default function FrontDeskPage() {
   const [settlingInvoice, setSettlingInvoice] = useState(false);
   const [updatingStatus, setUpdatingStatus] = useState(false);
   const [error, setError] = useState('');
+  const [detailOpen, setDetailOpen] = useState(false);
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [detailError, setDetailError] = useState('');
   const [scanOpen, setScanOpen] = useState(false);
   const [scanError, setScanError] = useState('');
   const [scanning, setScanning] = useState(false);
@@ -48,6 +51,7 @@ export default function FrontDeskPage() {
   const streamRef = useRef(null);
   const scanTimerRef = useRef(null);
   const fileInputRef = useRef(null);
+  const detailRequestId = useRef(0);
 
   const stopScanner = () => {
     if (scanTimerRef.current) { clearInterval(scanTimerRef.current); scanTimerRef.current = null; }
@@ -62,20 +66,43 @@ export default function FrontDeskPage() {
   useEffect(() => () => stopScanner(), []);
 
   const loadBooking = async (value) => {
-    setError('');
+    const requestId = detailRequestId.current + 1;
+    detailRequestId.current = requestId;
+    setDetailOpen(true);
+    setDetailLoading(true);
+    setDetailError('');
     setBooking(null);
     setCharges([]);
     setInvoice(null);
     try {
       const item = await hotelApi.lookupStaffBooking(value);
+      if (requestId !== detailRequestId.current) return;
+      const [bookingServices, bookingInvoice] = await Promise.all([
+        hotelApi.getBookingServices(item.id),
+        ['checked_out', 'completed'].includes(item.status)
+          ? hotelApi.getInvoice(item.id).catch(() => null)
+          : Promise.resolve(null),
+      ]);
+      if (requestId !== detailRequestId.current) return;
       setBooking(item);
-      setCharges(await hotelApi.getBookingServices(item.id));
-      if (['checked_out', 'completed'].includes(item.status)) {
-        setInvoice(await hotelApi.getInvoice(item.id));
-      }
+      setCharges(bookingServices);
+      setInvoice(bookingInvoice);
     } catch (err) {
-      setError(err.response?.data?.message || 'Không thể tải thông tin đơn đặt phòng');
+      if (requestId !== detailRequestId.current) return;
+      setDetailError(err.response?.data?.message || 'Không thể tải thông tin đơn đặt phòng');
+    } finally {
+      if (requestId === detailRequestId.current) setDetailLoading(false);
     }
+  };
+
+  const closeDetail = () => {
+    detailRequestId.current += 1;
+    setDetailOpen(false);
+    setDetailLoading(false);
+    setDetailError('');
+    setBooking(null);
+    setCharges([]);
+    setInvoice(null);
   };
 
   const finishScan = (raw) => {
@@ -174,31 +201,32 @@ export default function FrontDeskPage() {
   };
 
   const confirmBooking = async () => {
-    setError('');
+    setDetailError('');
     setConfirming(true);
     try {
       const item = await hotelApi.updateBookingStatus(booking.id, 'confirmed');
       setBooking(item);
       refreshBookings();
     } catch (err) {
-      setError(err.response?.data?.message || 'Xác nhận đơn đặt phòng thất bại');
+      setDetailError(err.response?.data?.message || 'Xác nhận đơn đặt phòng thất bại');
     } finally {
       setConfirming(false);
     }
   };
 
   const checkIn = async (values) => {
+    setDetailError('');
     try {
       const item = await hotelApi.checkIn(booking.id, values);
       setBooking(item);
       refreshBookings();
     } catch (err) {
-      setError(err.response?.data?.message || 'Nhận phòng thất bại');
+      setDetailError(err.response?.data?.message || 'Nhận phòng thất bại');
     }
   };
 
   const addService = async (values) => {
-    setError('');
+    setDetailError('');
     try {
       await hotelApi.addService(booking.id, values);
       const [updatedBooking, updatedCharges] = await Promise.all([
@@ -212,7 +240,7 @@ export default function FrontDeskPage() {
       serviceForm.setFieldsValue({ quantity: 1 });
       refreshBookings();
     } catch (err) {
-      setError(err.response?.data?.message || 'Không thể thêm dịch vụ');
+      setDetailError(err.response?.data?.message || 'Không thể thêm dịch vụ');
     }
   };
 
@@ -221,17 +249,19 @@ export default function FrontDeskPage() {
   };
 
   const finishCheckOut = async (settleRemaining) => {
+    setDetailError('');
     try {
       const result = await hotelApi.checkout(booking.id, { settleRemaining, paymentMethod: 'pay_at_hotel' });
       setBooking(result.booking);
       setInvoice(result.invoice);
       refreshBookings();
     } catch (err) {
-      setError(err.response?.data?.message || 'Trả phòng thất bại');
+      setDetailError(err.response?.data?.message || 'Trả phòng thất bại');
     }
   };
 
   const settleInvoice = async () => {
+    setDetailError('');
     setSettlingInvoice(true);
     try {
       const result = await hotelApi.settleInvoice(booking.id, 'pay_at_hotel');
@@ -239,7 +269,7 @@ export default function FrontDeskPage() {
       setInvoice(result.invoice);
       refreshBookings();
     } catch (err) {
-      setError(err.response?.data?.message || 'Không thể thu khoản còn lại');
+      setDetailError(err.response?.data?.message || 'Không thể thu khoản còn lại');
     } finally {
       setSettlingInvoice(false);
     }
@@ -247,12 +277,12 @@ export default function FrontDeskPage() {
 
   const changeBookingStatus = async (status) => {
     setUpdatingStatus(true);
-    setError('');
+    setDetailError('');
     try {
       setBooking(await hotelApi.updateBookingStatus(booking.id, status));
       refreshBookings();
     } catch (err) {
-      setError(err.response?.data?.message || 'Không thể cập nhật trạng thái đơn');
+      setDetailError(err.response?.data?.message || 'Không thể cập nhật trạng thái đơn');
     } finally {
       setUpdatingStatus(false);
     }
@@ -272,7 +302,8 @@ export default function FrontDeskPage() {
     { title: 'Khách đặt', dataIndex: 'guestName' },
     { title: 'Điện thoại', dataIndex: 'guestPhone' },
     { title: 'Loại phòng', dataIndex: 'roomTypeName' },
-    { title: 'Nhận – trả', render: (_, item) => `${item.checkIn} – ${item.checkOut}` },
+    { title: 'Nhận – trả', render: (_, item) => `${formatDate(item.checkIn)} – ${formatDate(item.checkOut)}` },
+    { title: 'Ngày đặt', dataIndex: 'createdAt', render: (value) => formatDateTime(value) },
     { title: 'Trạng thái', dataIndex: 'status', render: (value) => <Tag color={STATUS_COLORS[value]}>{statusLabel(value)}</Tag> },
     { title: 'Thanh toán', dataIndex: 'paymentStatus', render: (value) => PAYMENT_STATUS[value] || value },
     { title: 'Tổng tiền', dataIndex: 'totalAmount', align: 'right', render: (value) => formatCurrency(value) },
@@ -349,18 +380,35 @@ export default function FrontDeskPage() {
         </Space>
       </Modal>
 
-      {booking && (
-        <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
+      <Modal
+        open={detailOpen}
+        title={booking ? `Đơn đặt phòng #${booking.bookingCode}` : 'Chi tiết đơn đặt phòng'}
+        footer={null}
+        width={1120}
+        onCancel={closeDetail}
+        destroyOnHidden
+        className="frontdesk-detail-modal"
+        styles={{ body: { maxHeight: '75vh', overflowY: 'auto' } }}
+      >
+        {detailLoading ? (
+          <div className="frontdesk-detail-loading"><Spin tip="Đang tải thông tin đơn..." /></div>
+        ) : detailError && !booking ? (
+          <Alert type="error" showIcon message={detailError} />
+        ) : booking ? (
+          <Space direction="vertical" size={16} style={{ width: '100%' }}>
+            {detailError && <Alert type="error" showIcon message={detailError} />}
+            <Row gutter={[16, 16]}>
           <Col xs={24} lg={12}>
             <Card
-              title={`Đơn đặt phòng #${booking.bookingCode}`}
+              title="Thông tin đặt phòng"
               extra={<Tag color={STATUS_COLORS[booking.status]}>{statusLabel(booking.status)}</Tag>}
             >
               <Descriptions column={1} size="small">
                 <Descriptions.Item label="Khách hàng">{booking.guestName} · {booking.guestPhone}</Descriptions.Item>
                 <Descriptions.Item label="Email">{booking.guestEmail}</Descriptions.Item>
                 <Descriptions.Item label="Phòng">{booking.roomTypeName} · {booking.roomNumbers?.join(', ')}</Descriptions.Item>
-                <Descriptions.Item label="Thời gian lưu trú">{booking.checkIn} → {booking.checkOut}</Descriptions.Item>
+                <Descriptions.Item label="Thời gian lưu trú">{formatDate(booking.checkIn)} → {formatDate(booking.checkOut)}</Descriptions.Item>
+                <Descriptions.Item label="Ngày đặt">{formatDateTime(booking.createdAt)}</Descriptions.Item>
                 <Descriptions.Item label="Tiền phòng">{formatCurrency(booking.roomAmount ?? booking.totalAmount)}</Descriptions.Item>
                 <Descriptions.Item label="Dịch vụ đã ghi nhận">{formatCurrency(booking.servicesAmount || 0)}</Descriptions.Item>
                 <Descriptions.Item label="Tổng hiện tại"><b>{formatCurrency(booking.totalAmount)}</b></Descriptions.Item>
@@ -509,7 +557,8 @@ export default function FrontDeskPage() {
                   <p><b>Mã đơn:</b> {booking.bookingCode}</p>
                   <p><b>Khách hàng:</b> {booking.guestName} · {booking.guestPhone}</p>
                   <p><b>Phòng:</b> {booking.roomTypeName} · {(booking.roomNumbers || []).join(', ')}</p>
-                  <p><b>Thời gian lưu trú:</b> {booking.checkIn} → {booking.checkOut}</p>
+                  <p><b>Thời gian lưu trú:</b> {formatDate(booking.checkIn)} → {formatDate(booking.checkOut)}</p>
+                  <p><b>Ngày đặt:</b> {formatDateTime(booking.createdAt)}</p>
                   <table className="invoice-print-table">
                     <tbody>
                       <tr><td>Tiền phòng</td><td>{formatCurrency(invoice.roomAmount)}</td></tr>
@@ -524,8 +573,10 @@ export default function FrontDeskPage() {
               </Card>
             )}
           </Col>
-        </Row>
-      )}
+            </Row>
+          </Space>
+        ) : null}
+      </Modal>
     </div>
   );
 }

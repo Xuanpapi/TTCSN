@@ -5,7 +5,7 @@ import dayjs from 'dayjs';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { hotelApi } from '../api/hotel.api';
 import { useAuth } from '../../../context/AuthContext';
-import { formatCurrency } from '../../../utils/formatter';
+import { formatCurrency, formatDate, formatDateTime } from '../../../utils/formatter';
 
 const { Title, Text } = Typography;
 const PAYMENT_LABELS = {
@@ -16,10 +16,7 @@ const PAYMENT_LABELS = {
   card: 'Thẻ ngân hàng Sandbox',
   bank_transfer: 'Chuyển khoản Sandbox',
 };
-const dateLabel = (value) => {
-  const date = dayjs(value);
-  return date.isValid() ? date.format('DD/MM/YYYY') : 'Chưa chọn';
-};
+const dateLabel = (value) => (value ? formatDate(value) : 'Chưa chọn');
 
 export default function BookingPage() {
   const [params, setSearchParams] = useSearchParams();
@@ -221,7 +218,7 @@ export default function BookingPage() {
           <Result
             status={booking.status === 'confirmed' ? 'success' : 'info'}
             title={booking.status === 'confirmed' ? 'Đặt phòng thành công' : 'Đơn đã được tạo, đang chờ thanh toán'}
-            subTitle={`Mã đặt phòng của bạn: ${booking.bookingCode}`}
+            subTitle={`Mã đặt phòng của bạn: ${booking.bookingCode}${booking.createdAt ? ` · Ngày đặt: ${formatDateTime(booking.createdAt)}` : ''}`}
             extra={(
               <Space direction="vertical" size="middle">
                 {booking.status === 'confirmed' && booking.confirmationEmail?.sent && <Alert type="success" showIcon message={booking.confirmationEmail?.testMode ? 'Email xác nhận kèm mã QR đã được gửi qua hộp thư demo (Ethereal). Bấm "Xem email" để mở.' : 'Email xác nhận kèm mã QR đã được gửi đến email của bạn.'} action={booking.confirmationEmail?.previewUrl ? <Button size="small" href={booking.confirmationEmail.previewUrl} target="_blank" rel="noreferrer">Xem email</Button> : null} />}

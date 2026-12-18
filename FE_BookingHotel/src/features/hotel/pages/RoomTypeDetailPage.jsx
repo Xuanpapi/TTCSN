@@ -5,7 +5,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { hotelApi } from '../api/hotel.api';
 import { getRoomFallbackImage, getRoomImage } from '../roomImages';
 import SafeRoomImage from '../components/SafeRoomImage';
-import { formatCurrency } from '../../../utils/formatter';
+import { formatCurrency, formatDate } from '../../../utils/formatter';
 
 const { Title, Text, Paragraph } = Typography;
 
@@ -106,7 +106,7 @@ export default function RoomTypeDetailPage() {
                   <Space wrap>
                     <Text strong>{review.guestName}</Text>
                     <Rate disabled value={review.rating} style={{ fontSize: 14 }} />
-                    {review.createdAt && <Text type="secondary">{new Date(review.createdAt).toLocaleDateString('vi-VN')}</Text>}
+                    {review.createdAt && <Text type="secondary">{formatDate(review.createdAt)}</Text>}
                   </Space>
                   {review.comment && <Paragraph style={{ marginBottom: 0 }}>{review.comment}</Paragraph>}
                 </Space>

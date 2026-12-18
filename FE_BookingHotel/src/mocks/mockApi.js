@@ -288,6 +288,7 @@ export const mockHotel = {
       userId: currentUser()?.id,
       holdToken: hold?.token,
       reviewed: false,
+      createdAt: new Date().toISOString(),
     };
     if (hold && !onlinePayment) hold.status = 'converted';
     bookings.unshift(booking);
@@ -327,6 +328,7 @@ export const mockHotel = {
       totalAmount: booking.totalAmount,
       depositAmount: booking.depositAmount,
       discountAmount: booking.discountAmount || 0,
+      createdAt: booking.createdAt,
     });
   },
   cancelBookingByCode: async (bookingCode, guestPhone) => {

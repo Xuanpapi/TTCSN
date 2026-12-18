@@ -3,7 +3,7 @@ import { Alert, Button, Card, Descriptions, Form, Input, Popconfirm, Space, Tag,
 import { SearchOutlined } from '@ant-design/icons';
 import { useSearchParams } from 'react-router-dom';
 import { hotelApi } from '../api/hotel.api';
-import { formatCurrency } from '../../../utils/formatter';
+import { formatCurrency, formatDate, formatDateTime } from '../../../utils/formatter';
 
 const BOOKING_STATUS = {
   pending_payment: 'Chờ thanh toán',
@@ -104,10 +104,11 @@ export default function BookingLookupPage() {
             <Descriptions.Item label="Trạng thái">
               <Tag>{BOOKING_STATUS[booking.status] || booking.status}</Tag>
             </Descriptions.Item>
+            <Descriptions.Item label="Ngày đặt">{formatDateTime(booking.createdAt)}</Descriptions.Item>
             <Descriptions.Item label="Khách hàng">{booking.guestName}</Descriptions.Item>
             <Descriptions.Item label="Loại phòng">{booking.roomTypeName}</Descriptions.Item>
             <Descriptions.Item label="Phòng">{booking.roomNumbers?.join(', ') || booking.roomNumber || 'Chưa phân phòng'}</Descriptions.Item>
-            <Descriptions.Item label="Ngày lưu trú">{booking.checkIn} → {booking.checkOut} ({booking.nights} đêm)</Descriptions.Item>
+            <Descriptions.Item label="Ngày lưu trú">{formatDate(booking.checkIn)} → {formatDate(booking.checkOut)} ({booking.nights} đêm)</Descriptions.Item>
             <Descriptions.Item label="Tiền phòng">{formatCurrency(booking.roomAmount ?? booking.totalAmount)}</Descriptions.Item>
             {Number(booking.servicesAmount) > 0 && <Descriptions.Item label="Dịch vụ đã chọn / phát sinh">{formatCurrency(booking.servicesAmount)}</Descriptions.Item>}
             {booking.services?.map((service) => (

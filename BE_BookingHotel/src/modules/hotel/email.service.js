@@ -32,7 +32,16 @@ async function getEtherealMailer() {
 }
 
 const money = (value) => Number(value || 0).toLocaleString('vi-VN') + ' đ';
-const dateText = (value) => new Date(`${value}T00:00:00Z`).toLocaleDateString('vi-VN');
+const dateText = (value) => {
+  if (!value) return '';
+  if (typeof value === 'string') {
+    const match = value.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (match) return `${match[3]}/${match[2]}/${match[1]}`;
+  }
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) return String(value);
+  return date.toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' });
+};
 
 function isConfigured() {
   if (config.env === 'test') return false;
